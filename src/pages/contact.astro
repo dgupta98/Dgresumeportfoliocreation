@@ -28,7 +28,7 @@ import { person } from '../data/profile';
       </div>
     </div>
 
-    <form class="form rise" name="contact" method="POST" action="/thanks" data-netlify="true" netlify-honeypot="company" style="--i:2">
+    <form class="form rise" name="contact" method="POST" action="/thanks/" data-astro-reload data-netlify="true" netlify-honeypot="company" style="--i:2">
       <input type="hidden" name="form-name" value="contact" />
       <p class="hp" aria-hidden="true"><label>Company <input name="company" tabindex="-1" autocomplete="off" /></label></p>
 
@@ -85,10 +85,10 @@ import { person } from '../data/profile';
 </script>
 
 <style>
-  .grid { display: grid; grid-template-columns: 1.1fr 1fr; gap: clamp(2.5rem, 7vw, 7rem); padding-top: clamp(2.5rem, 6vw, 5rem); align-items: start; }
+  .grid { display: grid; grid-template-columns: 1.1fr 1fr; gap: clamp(2.5rem, 7vw, 7rem); padding-top: var(--space-top); align-items: start; }
   .left .label:first-child { display: flex; align-items: center; gap: 0.6rem; margin-bottom: 1.4rem; }
   .lede { margin-top: 1.6rem; }
-  .direct { margin-top: clamp(2.5rem, 5vw, 4rem); display: grid; gap: 1rem; justify-items: start; }
+  .direct { margin-top: clamp(1.5rem, 3vw, 2.25rem); display: grid; gap: 1rem; justify-items: start; }
   .email { display: grid; justify-items: start; gap: 0.2rem; text-align: left; }
   .addr { font-size: var(--step-2); font-weight: 600; letter-spacing: -0.03em; border-bottom: 2px solid var(--signal); line-height: 1.2; word-break: break-all; }
   .email:hover .addr { color: var(--signal-ink); }

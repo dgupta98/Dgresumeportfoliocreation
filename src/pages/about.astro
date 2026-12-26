@@ -144,7 +144,7 @@ import { person, experience, education, skills, awards, recommendations, leaders
 </Base>
 
 <style>
-  .intro { display: grid; grid-template-columns: 1.5fr 1fr; gap: clamp(2rem, 6vw, 6rem); padding-top: clamp(2.5rem, 6vw, 5rem); align-items: start; }
+  .intro { display: grid; grid-template-columns: 1.5fr 1fr; gap: clamp(2rem, 6vw, 6rem); padding-top: var(--space-top); align-items: start; }
   .intro h1 { margin-top: 1rem; }
   .story { margin-top: 2rem; max-width: 60ch; }
   .story p { font-size: clamp(1.08rem, 1rem + 0.35vw, 1.24rem); line-height: 1.65; color: var(--ink-2); }
@@ -152,7 +152,7 @@ import { person, experience, education, skills, awards, recommendations, leaders
   .portrait { position: sticky; top: 6rem; }
   .portrait :global(img) { width: 100%; border-radius: 12px; filter: saturate(0.85) contrast(1.02); box-shadow: var(--shadow); }
   .portrait figcaption { margin-top: 0.8rem; color: var(--muted); }
-  .block { margin-top: clamp(4.5rem, 9vw, 7.5rem); }
+  .block { margin-top: var(--space-section); }
 
   .exp { list-style: none; padding: 0; border-top: 1px solid var(--rule); }
   .exp > li { border-bottom: 1px solid var(--rule); }
@@ -208,5 +208,5 @@ import { person, experience, education, skills, awards, recommendations, leaders
     .points { padding-left: 1.2rem; }
     .skills div { grid-template-columns: 1fr; gap: 0.6rem; }
   }
-  .trace-block { margin-top: clamp(3rem, 6vw, 5rem); }
+  .trace-block { margin-top: var(--space-section); }
 </style>

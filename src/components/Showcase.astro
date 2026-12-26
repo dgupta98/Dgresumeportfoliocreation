@@ -87,8 +87,8 @@ const { items, total } = Astro.props;
 </section>
 
 <style>
-  .show { padding-block: clamp(3rem, 7vw, 6rem); }
-  .show-head { display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 1rem 2rem; margin-bottom: clamp(2rem, 4vw, 3rem); }
+  .show { padding-top: var(--space-section); }
+  .show-head { display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 1rem 2rem; margin-bottom: var(--space-head); }
   .show-head .label { grid-column: 1 / -1; }
   .show-head .muted { color: var(--muted); }
 

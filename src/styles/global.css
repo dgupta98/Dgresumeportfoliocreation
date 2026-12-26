@@ -5,6 +5,11 @@
    ========================================================================== */
 
 :root {
+/* Vertical rhythm: every page uses these three, so gaps never stack up. */
+  --space-top: clamp(1.25rem, 2.5vw, 2.25rem);
+  --space-section: clamp(2.25rem, 3.6vw, 3.25rem);
+  --space-head: clamp(1rem, 1.6vw, 1.5rem);
+
   --paper: #0b0d12;
   --paper-2: #12151c;
   --paper-3: #1a1e27;
@@ -131,9 +136,9 @@ body::before {
   grid-template-columns: auto 1fr auto;
   align-items: baseline;
   gap: 1rem;
-  padding-block: 0.9rem;
+  padding-block: 0.7rem;
   border-top: 1px solid var(--rule-strong);
-  margin-bottom: clamp(2rem, 4vw, 3.5rem);
+  margin-bottom: var(--space-head);
 }
 .section-head .num { font-family: var(--font-mono); font-size: var(--step--1); color: var(--signal-ink); }
 .section-head .title { font-family: var(--font-mono); font-size: var(--step--1); text-transform: uppercase; letter-spacing: 0.12em; }
@@ -271,7 +276,7 @@ body::before {
   font-family: var(--font-display);
   color: var(--ink);
   font-size: var(--step-2);
-  margin-top: 2.2em;
+  margin-top: 1.5em;
   margin-bottom: -0.2em;
   counter-increment: h2;
 }
@@ -285,7 +290,7 @@ body::before {
   margin-bottom: 0.7rem;
 }
 .prose { counter-reset: h2; }
-.prose h3 { font-family: var(--font-display); color: var(--ink); font-size: var(--step-1); margin-top: 1.8em; }
+.prose h3 { font-family: var(--font-display); color: var(--ink); font-size: var(--step-1); margin-top: 1.3em; }
 .prose strong { color: var(--ink); font-weight: 600; }
 .prose a { color: var(--signal-ink); text-decoration: underline; text-underline-offset: 0.18em; }
 .prose ul, .prose ol { padding-left: 1.2em; }

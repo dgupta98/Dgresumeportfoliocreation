@@ -154,11 +154,11 @@ const timeline = [
 </Base>
 
 <style>
-  .head { padding-top: clamp(2.5rem, 6vw, 5rem); }
+  .head { padding-top: var(--space-top); }
   .head .lede { margin-top: 1.6rem; max-width: 50ch; font-size: clamp(1.15rem, 1rem + 0.5vw, 1.4rem); }
-  .block { margin-top: clamp(4.5rem, 9vw, 7.5rem); }
+  .block { margin-top: var(--space-section); }
 
-  .thesis { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(2rem, 5vw, 5rem); margin-top: clamp(3rem, 6vw, 5rem); align-items: start; }
+  .thesis { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(2rem, 5vw, 5rem); margin-top: clamp(1.75rem, 3vw, 2.5rem); align-items: start; }
   .thesis-card { padding: clamp(1.4rem, 3vw, 2.2rem); border: 1px solid var(--rule); border-radius: 14px; background: var(--paper-2); box-shadow: var(--shadow); }
   .thesis-card h2 { margin-top: 0.8rem; line-height: 1.12; }
   .facts { margin-top: 1.6rem; }

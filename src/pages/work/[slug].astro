@@ -109,14 +109,14 @@ const links = Object.entries(d.links).filter(([, v]) => v) as [string, string][]
 </Base>
 
 <style>
-  .head { padding-top: clamp(2rem, 5vw, 4rem); }
-  .crumbs { display: flex; gap: 0.5rem; color: var(--muted); margin-bottom: 2rem; }
+  .head { padding-top: var(--space-top); }
+  .crumbs { display: flex; gap: 0.5rem; color: var(--muted); margin-bottom: 1.1rem; }
   .crumbs [aria-current] { color: var(--ink); }
   .kicker { display: flex; flex-wrap: wrap; gap: 0.8rem; align-items: center; }
   .live { display: inline-flex; gap: 0.4rem; align-items: center; color: var(--ink); }
   .title { margin-top: 1rem; max-width: 18ch; }
   .tagline { margin-top: 1.2rem; font-size: var(--step-2); line-height: 1.25; letter-spacing: -0.02em; color: var(--ink-2); max-width: 30ch; }
-  .hero-plate { margin-top: clamp(2rem, 5vw, 3.5rem); }
+  .hero-plate { margin-top: clamp(1.25rem, 2.5vw, 2rem); }
   .hero-plate :global(.plate) { aspect-ratio: 21 / 9; }
   @media (max-width: 700px) { .hero-plate :global(.plate) { aspect-ratio: 4 / 3; } }
 
@@ -126,7 +126,7 @@ const links = Object.entries(d.links).filter(([, v]) => v) as [string, string][]
   .metrics dd { font-size: var(--step-3); font-weight: 650; letter-spacing: -0.045em; line-height: 1; }
   .metrics dt { margin-top: 0.6rem; font-family: var(--font-mono); font-size: 0.75rem; color: var(--muted); }
 
-  .body { display: grid; grid-template-columns: minmax(260px, 0.8fr) 2fr; gap: clamp(2rem, 6vw, 6rem); margin-top: clamp(2.5rem, 6vw, 5rem); align-items: start; }
+  .body { display: grid; grid-template-columns: minmax(260px, 0.8fr) 2fr; gap: clamp(2rem, 6vw, 6rem); margin-top: clamp(1.75rem, 3vw, 2.5rem); align-items: start; }
   .spec { position: sticky; top: 5.5rem; }
   .summary { font-size: 1.02rem; color: var(--ink); line-height: 1.5; padding-bottom: 1.4rem; border-bottom: 1px solid var(--rule); }
   .spec dl > div { padding: 1rem 0; border-bottom: 1px solid var(--rule); }
@@ -136,7 +136,7 @@ const links = Object.entries(d.links).filter(([, v]) => v) as [string, string][]
   .prose { margin-top: -0.5rem; }
   .prose > :global(:first-child) { margin-top: 0; }
 
-  .pager { display: grid; grid-template-columns: 1fr auto 1fr; gap: 1rem; align-items: start; margin-top: clamp(5rem, 9vw, 8rem); padding-top: 2rem; border-top: 1px solid var(--ink); }
+  .pager { display: grid; grid-template-columns: 1fr auto 1fr; gap: 1rem; align-items: start; margin-top: var(--space-section); padding-top: 1.25rem; border-top: 1px solid var(--rule); }
   .pg { display: grid; gap: 0.5rem; }
   .pt { font-size: var(--step-2); font-weight: 600; letter-spacing: -0.03em; line-height: 1.05; transition: color 0.2s; }
   .pg:hover .pt { color: var(--signal-ink); }
