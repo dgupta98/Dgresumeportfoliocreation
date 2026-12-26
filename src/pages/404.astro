@@ -1,0 +1,24 @@
+---
+import Base from '../layouts/Base.astro';
+---
+
+<Base title="Not found" description="This page doesn't exist.">
+  <section class="wrap msg">
+    <p class="label">Error 404 · no signal</p>
+    <svg class="flat" viewBox="0 0 600 80" aria-hidden="true"><path d="M0 40 H220 L232 14 L246 66 L258 40 H600" /></svg>
+    <h1 class="display">Flatline.</h1>
+    <p class="lede">I don't have anything at this address. I may have moved it when I rebuilt the site.</p>
+    <div class="ctas">
+      <a class="btn" href="/">Home <span class="arrow" aria-hidden="true">→</span></a>
+      <a class="btn ghost" href="/work">All projects</a>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .msg { padding-top: clamp(3rem, 10vw, 8rem); display: grid; gap: 1.4rem; justify-items: start; }
+  .flat { width: min(600px, 100%); }
+  .flat path { fill: none; stroke: var(--signal); stroke-width: 2; stroke-dasharray: 700; stroke-dashoffset: 700; animation: d 1.6s var(--ease-out) forwards; }
+  @keyframes d { to { stroke-dashoffset: 0; } }
+  .ctas { display: flex; gap: 0.6rem; }
+</style>

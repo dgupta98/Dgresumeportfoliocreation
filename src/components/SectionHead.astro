@@ -1,0 +1,16 @@
+---
+interface Props {
+  num: string;
+  title: string;
+  aside?: string;
+  href?: string;
+  id?: string;
+}
+const { num, title, aside, href, id } = Astro.props;
+---
+
+<div class="section-head" data-reveal>
+  <span class="num">§ {num}</span>
+  <h2 class="title" id={id}>{title}</h2>
+  {href ? <a class="aside link" href={href}>{aside} →</a> : aside ? <span class="aside">{aside}</span> : <span />}
+</div>

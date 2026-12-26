@@ -1,0 +1,57 @@
+---
+title: "CourseCopilot AI"
+tagline: "My team built a course chatbot that only answers from your professor's slides, and shows you exactly where it got the answer."
+pitch: "I built the backend that answers questions from your professor's own materials, with a clickable source on every claim."
+summary: "My team built a RAG assistant for university courses. Professors upload materials and students get answers with citations, scoped to each module. I owned the backend, the RAG pipeline, deployment and the evaluation that shows retrieval actually helps."
+kind: course
+year: 2026
+period: "Jan – May 2026"
+role: "Backend & RAG lead (48 of 65 commits)"
+team: "Four-person team, SER 594 at ASU"
+stack: [FastAPI, SQLAlchemy, ChromaDB, sentence-transformers, Claude API, Next.js 15, Docker, GitHub Actions, Render, Vercel]
+tags: [LLM, RAG, Backend, Full-stack]
+featured: true
+order: 4
+status: live
+hue: "#93a5f5"
+links:
+  live: https://coursecopilotai.vercel.app/
+  repo: https://github.com/dgupta98/SER594-Team5-CourseCopilotAI
+metrics:
+  - { value: '0.80', label: 'faithfulness, up from 0.00 without retrieval' }
+  - { value: '0.72', label: 'of retrieved context was on point' }
+  - { value: '0.34', label: 'recall, the weak spot I owned up to' }
+shot: "../../assets/shots/copilot.webp"
+coverAlt: "The live CourseCopilot AI landing page: learn smarter with cited AI answers."
+---
+
+## The problem
+
+Students already ask chatbots about their homework. The answers sound sure of themselves, ignore what the professor actually taught and cite nothing. We wanted an assistant that answers from the course's own documents, says so when they don't cover the question, and shows exactly which slide or page each claim came from.
+
+## My part
+
+I built the backend and everything AI-related: the FastAPI service, auth, the ingestion and retrieval pipeline, the Claude integration, Docker and CI, deploying to Render and Vercel, end-to-end tests and the evaluation suite.
+
+## How it finds answers
+
+I process uploads in the background so the professor isn't left waiting. Then I split the text by topic instead of by a fixed size: I embed consecutive sentences and start a new chunk wherever the meaning shifts sharply. Chunks end up 400 to 2,000 characters long and follow the material's natural breaks.
+
+When a question comes in, broad questions cast a wide net and specific ones a narrow one. If a lot comes back, I cluster the results by topic and keep the best few from each, so one long PDF can't drown out everything else. If nothing relevant turns up, it says "the course materials don't cover this" instead of guessing. Answers come with inline citations that turn into clickable source badges.
+
+## Does retrieval actually help?
+
+I didn't want to just assume it did. My evaluation runs the same eight questions twice, once through the full pipeline and once with no retrieval at all, and scores both with an LLM judge. It runs in CI and the results are committed.
+
+| | With retrieval | Without |
+| --- | --- | --- |
+| Relevant answer | **0.80** | 0.74 |
+| Faithful to the sources | **0.80** | 0.00 |
+| Retrieved context on point | **0.72** | 0.00 |
+| Recall of the reference answer | 0.34 | 0.00 |
+
+That last row is the honest part. Recall of 0.34 means retrieval often misses part of the answer. If I kept going, that's what I'd fix first, probably by mixing keyword and semantic search.
+
+## The boring stuff that matters
+
+I also added JWT auth with role checks, rate limits per user (10 questions a minute), security headers, structured logs, and an embedded database mode so the whole backend runs in one free container.

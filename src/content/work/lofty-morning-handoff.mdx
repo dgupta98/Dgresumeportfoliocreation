@@ -1,0 +1,47 @@
+---
+title: "Lofty Morning Handoff"
+tagline: "An AI works all night on a real-estate agent's leads. I built the way the agent catches up before their coffee's done."
+pitch: "I turned a night of AI work into five ranked decisions for a real-estate agent, with weights they can tune themselves."
+summary: "I led the build in 36 hours, and we won GlobeHack S1. It has a narrated video briefing, a ranked queue of decisions from a tunable confidence engine, one-tap actions and a ⌘K assistant that knows the queue."
+kind: hackathon
+year: 2026
+period: "Apr 2026 · 36 hours"
+role: "Lead engineer (23 of 25 commits)"
+team: "GlobeHack S1"
+stack: [Next.js, React 19, TypeScript, Tailwind CSS, Framer Motion, Llama 3.3-70B, Web Speech API, Docker]
+tags: [LLM, Product, Frontend]
+featured: true
+order: 5
+status: live
+hue: "#b39df0"
+award: "Winner, GlobeHack S1"
+links:
+  live: https://lofty-morning-huddle.vercel.app/
+  repo: https://github.com/dgupta98/Lofty-Morning-Huddle
+metrics:
+  - { value: '36 h', label: 'from idea to winning demo' }
+  - { value: '5', label: 'factors the agent can re-weight' }
+  - { value: '1 tap', label: 'to approve a decision' }
+shot: "../../assets/shots/lofty.webp"
+coverAlt: "The live Lofty Morning Handoff app, showing two agents with their ranked overnight decisions."
+---
+
+## The problem
+
+Real-estate deals get lost overnight. Leads browse listings at 2 a.m., send pre-approval letters before dawn and start comparing agents by 9. Lofty's software already does a lot of that overnight work. What was missing was the handoff: how a person catches up in five minutes and makes the calls that are actually theirs to make.
+
+## What we built in 36 hours
+
+We built a narrated morning briefing. The slides move on when the voice finishes, with a summary for each lead, score rings and a timeline of what happened. You can drive it all from the keyboard, and there's a skip button for people who'd rather read.
+
+We built a ranked queue of five decisions. Each one shows a confidence score and the signals behind it (site visits, email opens, pre-approvals, deadlines) and gets one action: approve, edit, hand off or snooze. Tap "why this matters" and the model explains the score in plain English.
+
+And we built Ask Lofty, behind ⌘K: an assistant on Llama 3.3-70B that gets the live queue as context, so "draft a follow-up to my top lead" gives you an email you could actually send.
+
+## The decision I'm proudest of
+
+People stop trusting a score they can't see inside. So I kept the confidence engine to five weighted factors: how many signals, how recent, the lead score, how varied the signals are, and how urgent. The agent can open a drawer and drag the weights around. The sliders rebalance, every card re-ranks instantly, and the setting sticks. The agent gets to decide what "urgent" means, not us.
+
+## Built to survive the demo
+
+We made the whole app fall back to seeded data if the backend or the model is down, and the assistant answers instantly instead of hanging. At a hackathon the demo is the product, and it can't depend on the venue Wi-Fi.

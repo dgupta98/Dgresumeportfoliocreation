@@ -1,0 +1,321 @@
+/* ==========================================================================
+   Design system: graphite and glacier. Dark only.
+   Cool neutral surfaces, silver type, one restrained blue accent.
+   Depth comes from soft light, never from texture.
+   ========================================================================== */
+
+:root {
+  --paper: #0b0d12;
+  --paper-2: #12151c;
+  --paper-3: #1a1e27;
+  --ink: #eceef2;
+  --ink-2: #b8bec9;
+  --muted: #8b94a5;
+  --rule: #20252f;
+  --rule-strong: #38404e;
+  --signal: #86b0f4;
+  --signal-ink: #86b0f4;
+  --second: #74cbbd; /* only ever paired with --signal, in gradients */
+  --signal-wash: color-mix(in oklab, var(--signal) 14%, transparent);
+  --shadow: 0 1px 0 rgb(255 255 255 / 0.04) inset, 0 24px 48px -24px rgb(0 0 0 / 0.7);
+
+  --font-display: 'Bricolage Grotesque Variable', 'Bricolage Grotesque', ui-sans-serif, sans-serif;
+  --font-serif: 'Newsreader', 'Iowan Old Style', Georgia, serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+
+  --step--1: clamp(0.8rem, 0.78rem + 0.1vw, 0.86rem);
+  --step-0: clamp(1rem, 0.96rem + 0.2vw, 1.1rem);
+  --step-1: clamp(1.2rem, 1.12rem + 0.4vw, 1.45rem);
+  --step-2: clamp(1.5rem, 1.32rem + 0.9vw, 2.1rem);
+  --step-3: clamp(2rem, 1.6rem + 2vw, 3.3rem);
+  --step-4: clamp(2.6rem, 1.9rem + 3.6vw, 5.4rem);
+  --step-5: clamp(3.2rem, 2rem + 6.2vw, 8.6rem);
+
+  --gutter: clamp(1.1rem, 0.6rem + 2.4vw, 2.75rem);
+  --max: 1320px;
+  --radius: 4px;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+
+  color-scheme: dark;
+}
+
+/* ---------- reset ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+* { margin: 0; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-padding-top: 5rem; }
+body {
+  min-height: 100dvh;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: var(--step-0);
+  line-height: 1.55;
+  font-optical-sizing: auto;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow-x: clip;
+}
+img, svg, video { display: block; max-width: 100%; height: auto; }
+a { color: inherit; text-decoration: none; }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+:where(h1, h2, h3, h4) { font-weight: 600; line-height: 1.02; letter-spacing: -0.025em; text-wrap: balance; }
+p { text-wrap: pretty; }
+::selection { background: var(--signal); color: var(--paper); }
+
+:focus-visible {
+  outline: 2px solid var(--signal);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+/* ambient light: two wide, very soft pools of cool light from above */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+  background:
+    radial-gradient(70% 55% at 82% -12%, color-mix(in oklab, var(--signal) 13%, transparent), transparent 70%),
+    radial-gradient(55% 45% at 0% 8%, color-mix(in oklab, var(--second) 5%, transparent), transparent 70%);
+}
+
+/* a soft light that follows the pointer */
+.spot {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.8s;
+  background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), color-mix(in oklab, var(--signal) 7%, transparent), transparent 70%);
+}
+.spot.on { opacity: 1; }
+
+/* ---------- layout primitives ---------- */
+.wrap { width: min(100% - 2 * var(--gutter), var(--max)); margin-inline: auto; }
+.stack > * + * { margin-top: var(--space, 1rem); }
+.rule { border: 0; border-top: 1px solid var(--rule); }
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+
+/* ---------- type utilities ---------- */
+.mono {
+  font-family: var(--font-mono);
+  font-size: var(--step--1);
+  letter-spacing: 0.01em;
+  font-weight: 400;
+}
+.label {
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--muted);
+}
+.display { font-size: var(--step-5); font-weight: 650; letter-spacing: -0.045em; line-height: 0.92; }
+.h1 { font-size: var(--step-4); letter-spacing: -0.04em; line-height: 0.96; }
+.h2 { font-size: var(--step-3); letter-spacing: -0.035em; }
+.h3 { font-size: var(--step-2); letter-spacing: -0.025em; }
+.lede { font-size: var(--step-1); color: var(--ink-2); line-height: 1.45; max-width: 44ch; }
+.muted { color: var(--muted); }
+.signal { color: var(--signal-ink); }
+.serif { font-family: var(--font-serif); }
+
+/* section header: "§ 01 — Selected work" */
+.section-head {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: baseline;
+  gap: 1rem;
+  padding-block: 0.9rem;
+  border-top: 1px solid var(--rule-strong);
+  margin-bottom: clamp(2rem, 4vw, 3.5rem);
+}
+.section-head .num { font-family: var(--font-mono); font-size: var(--step--1); color: var(--signal-ink); }
+.section-head .title { font-family: var(--font-mono); font-size: var(--step--1); text-transform: uppercase; letter-spacing: 0.12em; }
+.section-head .aside { font-family: var(--font-mono); font-size: var(--step--1); color: var(--muted); }
+
+/* ---------- links & buttons ---------- */
+.link {
+  background-image: linear-gradient(currentColor, currentColor);
+  background-size: 0% 1px;
+  background-position: 0 100%;
+  background-repeat: no-repeat;
+  transition: background-size 0.45s var(--ease-out), color 0.2s;
+  padding-bottom: 1px;
+}
+.link:hover, .link:focus-visible { background-size: 100% 1px; }
+.link-underlined { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em; text-decoration-color: var(--rule-strong); transition: text-decoration-color 0.2s; }
+.link-underlined:hover { text-decoration-color: var(--signal); }
+
+.btn {
+  --bg: var(--ink);
+  --fg: var(--paper);
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6em;
+  padding: 0.85em 1.25em;
+  border-radius: 999px;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-mono);
+  font-size: var(--step--1);
+  letter-spacing: 0.02em;
+  overflow: hidden;
+  isolation: isolate;
+  transition: transform 0.25s var(--ease-out), translate 0.35s var(--ease-out);
+}
+.btn::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--signal);
+  transform: translateY(101%);
+  transition: transform 0.45s var(--ease-out);
+}
+.btn:hover::before, .btn:focus-visible::before { transform: translateY(0); }
+.btn:active { transform: scale(0.97); }
+.btn.ghost { --bg: transparent; --fg: var(--ink); box-shadow: inset 0 0 0 1px var(--rule-strong); }
+.btn.ghost:hover { --fg: var(--paper); }
+.btn .arrow { transition: transform 0.35s var(--ease-out); }
+.btn:hover .arrow { transform: translateX(3px); }
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  padding: 0.28em 0.7em;
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+.dot-live {
+  width: 7px; height: 7px; border-radius: 50%; background: #2f9e5b;
+  box-shadow: 0 0 0 0 #2f9e5b80;
+  animation: pulse 2.4s var(--ease-out) infinite;
+}
+@keyframes pulse { 70% { box-shadow: 0 0 0 6px #2f9e5b00; } 100% { box-shadow: 0 0 0 0 #2f9e5b00; } }
+
+/* ---------- reveal on scroll ----------
+   Progressive: content is visible by default. JS adds .js to <html>, then
+   elements fade up when they enter the viewport. Reduced motion skips it. */
+.js [data-reveal] {
+  opacity: 0;
+  transform: translateY(18px);
+  transition: opacity 0.8s var(--ease-out), transform 0.9s var(--ease-out);
+  transition-delay: calc(var(--i, 0) * 70ms);
+}
+.js [data-reveal].is-in { opacity: 1; transform: none; }
+
+/* above-the-fold entrance: transform only, so text is painted (and LCP counted) immediately */
+.rise { animation: rise-in 0.9s var(--ease-out) both; animation-delay: calc(var(--i, 0) * 80ms); }
+@keyframes rise-in { from { transform: translateY(14px); } }
+
+/* split headline: each word rises from a mask */
+.split .w { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: 0.08em; margin-bottom: -0.08em; }
+.split .w > span { display: inline-block; }
+.js .split:not(.is-in) .w > span { transform: translateY(105%); }
+.js .split .w > span { transition: transform 1s var(--ease-out); transition-delay: calc(var(--wi, 0) * 55ms + 120ms); }
+
+/* reading progress / page-wide scroll timeline where supported */
+@supports (animation-timeline: scroll()) {
+  .progress {
+    position: fixed; inset: 0 0 auto 0; height: 2px; z-index: 60;
+    background: var(--signal);
+    transform-origin: 0 50%;
+    animation: grow linear both;
+    animation-timeline: scroll(root);
+  }
+  @keyframes grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+}
+
+/* view transitions: quick cross-fade, plus a slide for main content */
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.35s; }
+::view-transition-old(main) { animation: 0.3s var(--ease-in-out) both vt-out; }
+::view-transition-new(main) { animation: 0.7s var(--ease-out) both vt-in; }
+@keyframes vt-out { to { opacity: 0; transform: scale(0.985); filter: blur(4px); } }
+@keyframes vt-in { from { clip-path: inset(100% 0 0 0); transform: translateY(40px); } to { clip-path: inset(0 0 0 0); } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .js [data-reveal] { opacity: 1; transform: none; }
+  .spot { display: none; }
+  .js .split .w > span { transform: none !important; }
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+}
+
+/* ---------- prose (case studies) ---------- */
+.prose {
+  font-family: var(--font-serif);
+  font-size: clamp(1.08rem, 1rem + 0.35vw, 1.24rem);
+  line-height: 1.65;
+  color: var(--ink-2);
+  max-width: 66ch;
+}
+.prose > * + * { margin-top: 1.1em; }
+.prose h2 {
+  font-family: var(--font-display);
+  color: var(--ink);
+  font-size: var(--step-2);
+  margin-top: 2.2em;
+  margin-bottom: -0.2em;
+  counter-increment: h2;
+}
+.prose h2::before {
+  content: counter(h2, decimal-leading-zero);
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.1em;
+  color: var(--signal-ink);
+  margin-bottom: 0.7rem;
+}
+.prose { counter-reset: h2; }
+.prose h3 { font-family: var(--font-display); color: var(--ink); font-size: var(--step-1); margin-top: 1.8em; }
+.prose strong { color: var(--ink); font-weight: 600; }
+.prose a { color: var(--signal-ink); text-decoration: underline; text-underline-offset: 0.18em; }
+.prose ul, .prose ol { padding-left: 1.2em; }
+.prose li + li { margin-top: 0.5em; }
+.prose li::marker { color: var(--signal-ink); font-family: var(--font-mono); font-size: 0.85em; }
+.prose code {
+  font-family: var(--font-mono);
+  font-size: 0.82em;
+  background: var(--paper-2);
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+  padding: 0.08em 0.35em;
+}
+.prose table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  margin-block: 1.8em;
+  display: block;
+  overflow-x: auto;
+}
+.prose th, .prose td { text-align: left; padding: 0.7em 1em 0.7em 0; border-bottom: 1px solid var(--rule); vertical-align: top; }
+.prose th { color: var(--muted); font-weight: 400; text-transform: uppercase; letter-spacing: 0.08em; font-size: 0.7rem; border-bottom-color: var(--ink); }
+.prose td strong { color: var(--signal-ink); }
+.prose .aside {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  color: var(--muted);
+  border-left: 2px solid var(--signal);
+  padding: 0.2em 0 0.2em 1em;
+  margin-top: 2.5em;
+}

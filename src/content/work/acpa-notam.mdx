@@ -1,0 +1,62 @@
+---
+title: "NOTAM Triage for Pilots"
+tagline: "I built a ranker that puts the few notices a pilot really needs at the top of the pile."
+pitch: "I built a ranker that sorts a flight's NOTAMs by what the pilot actually needs, and refuses to bury a runway closure."
+summary: "I was technical lead on ASU's entry to the Honeywell AI Challenge for Pilot Assist: a parser, a learned ranker and an evaluation harness that sorts a whole flight's NOTAMs in under a millisecond."
+kind: research
+year: 2026
+period: "Aug – Nov 2026"
+role: "Technical lead"
+team: "Faculty-led team, PI Dr. Yixuan He (ASU SCAI), with an aviation domain lead"
+stack: [Python, BERT / Transformers, LightGBM, Shapely, pyproj, Streamlit, pytest]
+tags: [ML, NLP, Ranking, Aviation]
+featured: true
+order: 1
+status: shipped
+hue: "#d8b47a"
+metrics:
+  - { value: '5.3%', label: 'of relevant notices fell outside the top 10' }
+  - { value: '0.29 ms', label: 'to rank a whole flight (p99)' }
+  - { value: '148', label: 'real flights to learn from' }
+coverAlt: "A flight path crossing a stack of ranked notice slips, the top one highlighted."
+---
+
+## Why this is hard
+
+Before a flight, a pilot gets a briefing package with dozens, sometimes hundreds, of NOTAMs. They're written in a shorthand that looks like a ransom note, and most of them have nothing to do with this aircraft, this runway or this part of the flight. The two or three that matter are in there somewhere. You have a few minutes to find them.
+
+Honeywell's challenge gave ASU teams second-by-second flight data and asked us to help pilots decide better. We kept our question small on purpose: given a flight and the notices around it, can we put them in the right order without hiding any of them? The pilot still reads everything. We only change what comes first.
+
+## What I built
+
+I led the technical side and wrote a large share of the pipeline.
+
+First, a parser. Each notice goes through an abbreviation decoder and a BERT tagger that pulls out what it's about: the facility, the radius, the altitude band and when it's valid. I checked it against the geometry in the corpus. It agreed 89.7% of the time on radius and 77.5% on upper altitude, which was good enough to build on and honest about where it wasn't.
+
+Then I replayed every flight log in a local map frame and matched each notice to the moments the aircraft actually came near it. That gave 844 flight-and-notice pairs across 148 flights.
+
+Nobody had labeled which notices were relevant, so I let the telemetry do it. If the flight data showed the crew actually relying on what a notice described (course-deviation activity, or GPS protection getting worse near a GPS notice), it counted as used. If not, it counted as a constraint. The rest were negatives. These labels were only ever targets, never inputs.
+
+On top of that sits a LightGBM ranker that learns the order within each flight from distance to the track, what the tagger thinks the notice is about, how long it lasts and the flight phase. There's no hand-written priority formula. One rule does sit on top: safety-critical categories always go into a CRITICAL tier, so the model can never push a runway closure down the list. And because relevance changes as you fly, it re-ranks at every checkpoint, not just at departure.
+
+## How I measured it
+
+Accuracy is the wrong number when the failure you're scared of is a pilot not seeing something. So I measured the opposite: of the notices that mattered, how many ended up outside the top 10?
+
+| What I measured | Result |
+| --- | --- |
+| Relevant notices outside the top 10 (all flights / held-out 20%) | **5.3% / 4.3%** |
+| Flights with nothing missed in the top 10 | 82.0% / 88.5% held-out |
+| Time to rank a flight, cold CPU, p99 | **0.29 ms** |
+
+All of it comes out of one command, `python -m eval.run_all`. If a number is in the report, the harness produced it. I never type one in by hand.
+
+## The result that humbled us
+
+I ran an ablation, taking away one sensor channel at a time. When I removed the horizontal course-deviation signal, the "used" labels dropped from 723 to 11. We had mostly been measuring one instrument. It's a real signal, but a plane with different avionics would break it. That went into the report as our biggest limitation and became the first thing Phase II has to fix.
+
+## What I'd do next
+
+Get a small set of flights labeled by actual dispatchers, so the ranker learns relevance and not one instrument's habits. Then put the Streamlit demo in front of pilots. A better ranking only matters if it helps in the cockpit.
+
+<p class="aside">The flight logs and NOTAM data are under the Honeywell ACPA data agreement, so this page covers the method and reported results, not the data.</p>

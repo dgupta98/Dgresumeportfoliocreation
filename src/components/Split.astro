@@ -1,0 +1,32 @@
+---
+/** Headline whose words rise from a mask on first view. Screen readers get the plain text. */
+interface Props {
+  text: string;
+  as?: 'h1' | 'h2' | 'h3' | 'p';
+  class?: string;
+  accent?: string; // a word or phrase to colour with the signal accent
+}
+const { text, as: Tag = 'h1', class: cls = '', accent } = Astro.props;
+const words = text.split(' ');
+// colour the first exact run of words matching the accent phrase
+const phrase = accent?.split(' ') ?? [];
+let from = -1;
+if (phrase.length) {
+  for (let i = 0; i + phrase.length <= words.length && from < 0; i++) {
+    if (phrase.every((p, k) => words[i + k] === p)) from = i;
+  }
+}
+const isAccent = (i: number) => from >= 0 && i >= from && i < from + phrase.length;
+---
+
+<Tag class:list={['split', cls]} aria-label={text}>
+  {
+    words.map((w, i) => (
+      <>
+        <span class="w" aria-hidden="true" style={`--wi:${i}`}>
+          <span class:list={{ signal: isAccent(i) }}>{w}</span>
+        </span>{' '}
+      </>
+    ))
+  }
+</Tag>

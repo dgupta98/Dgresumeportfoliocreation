@@ -1,0 +1,18 @@
+---
+title: "Magnolia Enclave"
+tagline: "I'm building a cinematic site and an AI floor-plan rendering pipeline for a residential developer."
+summary: "I built a Next.js landing page with a scroll-driven cinematic background, plus a batch pipeline that turns CAD floor plans into photoreal furnished renders."
+kind: client
+year: 2026
+period: "Jun – Nov 2026"
+role: "Freelance engineer"
+stack: [Next.js 14, TypeScript, Python, ezdxf, ControlNet / Stable Diffusion, Real-ESRGAN]
+tags: [Web, Generative AI, Client]
+status: in-progress
+---
+
+I'm building two things for this developer.
+
+The first is the site, a Next.js landing page. I made the background cross-fade through five scenes as you scroll, with the content layered over it in the brand's charcoal, cream and oak.
+
+The second is the pipeline. Turning 6 to 20 floor plans into furnished bird's-eye renders by hand takes days, so I built a batch flow. I parse the CAD files with `ezdxf`, then condition a diffusion model on the plan's lines with ControlNet so the walls stay where the architect put them, and upscale with Real-ESRGAN. I keep the results consistent from unit to unit with a locked set of prompts and a checklist of structural corrections.

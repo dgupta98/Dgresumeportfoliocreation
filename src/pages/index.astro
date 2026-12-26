@@ -1,0 +1,172 @@
+---
+import { getWork } from '../lib/work';
+import Base from '../layouts/Base.astro';
+import Split from '../components/Split.astro';
+import SignalField from '../components/SignalField.astro';
+import Showcase from '../components/Showcase.astro';
+import Plate from '../components/Plate.astro';
+import { person, now, awards, recommendations } from '../data/profile';
+
+const all = await getWork();
+const featured = all.filter((e) => e.data.featured);
+const thesis = all.find((e) => e.id === 'ms-thesis')!;
+const quote = recommendations[0];
+const teaching = now.find((n) => n.label === 'Teaching')!;
+---
+
+<Base>
+  <section class="hero" data-hero>
+    <SignalField />
+    <div class="wrap hero-in">
+      <p class="label hero-label rise">
+        <span class="dot-live"></span>
+        Hi, I'm {person.shortName} · {person.role} · {person.location}
+      </p>
+      <Split as="h1" class="display headline" text="I make messy data make sense, then ship the software around it." accent="make sense," />
+      <div class="hero-foot">
+        <p class="lede rise" style="--i:3">{person.intro}</p>
+        <div class="ctas rise" style="--i:4">
+          <a class="btn" href="#show-title">See what I've built <span class="arrow" aria-hidden="true">↓</span></a>
+          <a class="btn ghost" href="/about">Who I am</a>
+        </div>
+      </div>
+      <p class="hint mono rise" style="--i:6" aria-hidden="true">↖ move your cursor through the lines</p>
+    </div>
+  </section>
+
+  <Showcase items={featured} total={all.length} />
+
+  <section class="wrap now" aria-labelledby="now-title">
+    <header class="now-head">
+      <p class="label">Right now · Dec 2026</p>
+      <h2 id="now-title" class="h1">What I'm up to.</h2>
+    </header>
+
+    <div class="bento">
+      <a href="/research" class="tile thesis" data-reveal>
+        <div class="tile-txt">
+          <p class="label">Writing my thesis</p>
+          <h3 class="h3">Does how a student works say the same thing as the code they hand in?</h3>
+          <p class="muted">I'm working on it with Dr. Ruben Acuña, and I defend in spring 2027. <span class="go">Read about it →</span></p>
+        </div>
+        <Plate slug={thesis.id} kind={thesis.data.kind} label={thesis.data.title} index={0} hue={thesis.data.hue} morph={false} class="thesis-art" />
+      </a>
+
+      <div class="tile count" data-reveal style="--i:1">
+        <p class="big"><span data-count="133" data-suffix="M+">133M+</span></p>
+        <p class="muted">legacy orders moved by the migration framework I built at Cognizant. My sync kept another 8M+ at 99.9% accuracy.</p>
+      </div>
+
+      <div class="tile teach" data-reveal style="--i:2">
+        <p class="label">Teaching</p>
+        <p class="t">{teaching.text}. Grading a stack of the same assignment has taught me a lot about how people actually code.</p>
+      </div>
+
+      <div class="tile awards" data-reveal style="--i:3">
+        <p class="label">{awards.length} awards I won this year</p>
+        <ul class="sr-only">{awards.map((a) => <li>{a.title}, {a.event}</li>)}</ul>
+        <div class="marquee" aria-hidden="true">
+          <div class="track">
+            {[...awards, ...awards].map((a) => (
+              <span class="award"><b>★ {a.title}</b> {a.event}</span>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <figure class="tile quote" data-reveal style="--i:4">
+        <blockquote class="serif">“{quote.quote.split('. ')[0]}.”</blockquote>
+        <figcaption class="mono">{quote.name}, {quote.role.split(',')[0]}</figcaption>
+      </figure>
+
+      <a href="/contact" class="tile hire" data-reveal style="--i:5">
+        <p class="label">Looking</p>
+        <p class="t">{person.availability}</p>
+        <p class="go mono">Say hello →</p>
+      </a>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .hero { position: relative; isolation: isolate; min-height: min(92svh, 980px); display: flex; align-items: center; overflow: hidden; }
+  .hero-in { padding-block: clamp(3rem, 8vw, 6rem); }
+  .hero-label { display: flex; align-items: center; gap: 0.6rem; margin-bottom: 1.6rem; flex-wrap: wrap; }
+  .headline { max-width: 15ch; }
+  .hero-foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 2rem; margin-top: clamp(1.75rem, 3vw, 2.5rem); }
+  .lede { max-width: 50ch; }
+  .ctas { display: flex; gap: 0.6rem; flex-wrap: wrap; }
+  .hint { margin-top: 2.5rem; color: var(--muted); font-size: 0.72rem; }
+  @media (pointer: coarse) { .hint { display: none; } }
+
+  .now { padding-block: clamp(3rem, 7vw, 6rem) clamp(4rem, 8vw, 7rem); }
+  .now-head { margin-bottom: clamp(1.5rem, 3vw, 2.5rem); }
+  .now-head .label { margin-bottom: 0.8rem; }
+
+  .bento { display: grid; grid-template-columns: repeat(4, 1fr); grid-auto-rows: minmax(10rem, auto); gap: 0.9rem; }
+  .tile {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: clamp(1.1rem, 2vw, 1.6rem);
+    border-radius: 14px;
+    background: var(--paper-2);
+    box-shadow: inset 0 0 0 1px var(--rule);
+    overflow: hidden;
+    transition: transform 0.5s var(--ease-out), box-shadow 0.4s;
+  }
+  a.tile:hover { transform: translateY(-4px); box-shadow: inset 0 0 0 1px var(--signal), var(--shadow); }
+  .tile .go { color: var(--signal-ink); }
+  .thesis { grid-column: span 2; grid-row: span 2; justify-content: flex-start; }
+  .thesis .h3 { margin-block: 0.7rem; max-width: 22ch; }
+  .thesis :global(.thesis-art) { margin-top: auto; aspect-ratio: 16 / 9; }
+  .count .big { font-size: var(--step-4); font-weight: 650; letter-spacing: -0.05em; line-height: 0.9; color: var(--signal-ink); }
+  .teach .t, .hire .t { font-size: var(--step-1); line-height: 1.3; }
+  .awards { grid-column: span 2; justify-content: flex-start; }
+  .marquee { overflow: hidden; mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); margin-inline: calc(-1 * clamp(1.1rem, 2vw, 1.6rem)); }
+  .track { display: flex; gap: 0.6rem; width: max-content; animation: marquee 26s linear infinite; padding-inline: 1rem; }
+  .awards:hover .track { animation-play-state: paused; }
+  @keyframes marquee { to { transform: translateX(-50%); } }
+  .award { display: inline-flex; gap: 0.5em; padding: 0.6rem 1rem; border-radius: 999px; background: var(--paper); box-shadow: inset 0 0 0 1px var(--rule); white-space: nowrap; font-size: 0.95rem; }
+  .award b { color: var(--signal-ink); font-weight: 600; }
+  .quote { grid-column: span 2; background: transparent; box-shadow: inset 0 0 0 1px var(--rule-strong); }
+  .quote blockquote { font-size: var(--step-1); line-height: 1.35; font-style: italic; }
+  .quote figcaption { color: var(--muted); }
+  .hire { grid-column: span 2; background: linear-gradient(150deg, #223250, #16202f 75%); box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--signal) 30%, transparent); }
+
+  @media (max-width: 960px) {
+    .bento { grid-template-columns: repeat(2, 1fr); }
+    .thesis { grid-row: auto; }
+  }
+  @media (max-width: 600px) {
+    .bento { grid-template-columns: 1fr; }
+    .thesis, .awards, .quote, .hire { grid-column: auto; }
+  }
+</style>
+
+<script>
+  /* count-up for the big number, once, when it scrolls in */
+  function initCount() {
+    document.querySelectorAll<HTMLElement>('[data-count]').forEach((el) => {
+      if (el.dataset.bound) return;
+      el.dataset.bound = '1';
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const end = Number(el.dataset.count);
+      const suffix = el.dataset.suffix ?? '';
+      new IntersectionObserver(([e], io) => {
+        if (!e.isIntersecting) return;
+        io.disconnect();
+        const t0 = performance.now();
+        const tick = (now: number) => {
+          const p = Math.min(1, (now - t0) / 1400);
+          el.textContent = `${Math.round(end * (1 - Math.pow(1 - p, 4)))}${suffix}`;
+          if (p < 1) requestAnimationFrame(tick);
+        };
+        requestAnimationFrame(tick);
+      }, { threshold: 0.6 }).observe(el);
+    });
+  }
+  document.addEventListener('astro:page-load', initCount);
+</script>

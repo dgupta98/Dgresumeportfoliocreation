@@ -1,0 +1,53 @@
+---
+title: "Studio Crisis Commander"
+tagline: "I built four AI agents that spot a film studio's bad weekend early, and I don't let them make up a single number."
+pitch: "I let the agents decide where to look, and I make SQL do every bit of math. If a sentence has a number in it, it has a query behind it."
+summary: "I built an ops center for entertainment studios with one teammate. Gemini agents on Google ADK watch 50M+ rows of telemetry in ClickHouse, dig into anomalies through MCP and suggest actions that a human has to approve."
+kind: hackathon
+year: 2026
+period: "Sep 2026"
+role: "Lead engineer (wrote ~96% of the commits)"
+team: "Two-person team, Agentic Cinema \"Blockbuster\" hackathon"
+stack: [Python, FastAPI, Google ADK, Gemini (Vertex AI), ClickHouse Cloud, mcp-clickhouse, React, Vite, Cloud Run]
+tags: [Agents, LLM, Data, Cloud]
+featured: true
+order: 2
+status: shipped
+hue: "#e08a93"
+links:
+  repo: https://github.com/dgupta98/studio-crisis-commander
+  video: https://youtu.be/oKbhqmfthMI
+metrics:
+  - { value: '4', label: 'agents working together' }
+  - { value: '50M+', label: 'rows of telemetry' }
+  - { value: '0', label: 'numbers written by the model' }
+coverAlt: "Four agent nodes around a control hub, watching a timeline with one sharp spike."
+---
+
+## The idea
+
+When a movie is about to have a bad weekend, the signs are usually there early: trailer sentiment, streaming in one region, refunds, social chatter. They're just spread over a dozen dashboards, and by the time someone connects them it's Monday. The hackathon asked for agents for the film business. I wanted one you could actually trust with numbers.
+
+## One rule
+
+Language models are good at deciding where to look and bad at arithmetic. So I built everything around one rule: every number in a recommendation or report comes from a SQL query, never from the model. The agents pick and chain the queries, ClickHouse does the math, and a validator throws out any claim it can't trace back to a query.
+
+## How the four agents split the work
+
+The detection agent doesn't use an LLM at all. It's plain SQL (robust z-scores and moving averages over the telemetry), so it's cheap, predictable and always on.
+
+When it flags something, the investigation agent sends four smaller agents to dig: regional breakdowns, trailer variants, audience segments. They query through the official ClickHouse MCP server.
+
+The decision agent ranks what to do about it, like pausing a trailer or moving spend to another region. Each suggestion comes with its own query estimating the impact.
+
+Last, the report agent writes the brief, and the validator links every sentence with a number in it to the query it came from. Nothing happens until a human approves it, and every run goes into an audit log.
+
+## Keeping the demo honest
+
+A scripted demo proves nothing. So I added an Inject Crisis button that plants a random anomaly into live data, and the whole pipeline has to find it, explain it and suggest a fix while the judges watch.
+
+## What broke
+
+A live run holds two ADK agents, the Gemini SDK and an MCP subprocess in memory. Cloud Run's default 1 GB kept killing it halfway through, and on the frontend that looked like an endless reconnect loop. I fixed it by moving to 2 GB and 2 CPUs. Figuring out that was the problem took me a lot longer than fixing it.
+
+Both services scale to zero, so I set up a scheduled ping to keep the backend warm during judging. I also wrote a script that replays crisis scenarios offline or against the live deployment, so I could say how accurate it was instead of guessing.

@@ -1,0 +1,164 @@
+---
+import { ClientRouter } from 'astro:transitions';
+import '@fontsource-variable/bricolage-grotesque';
+import '@fontsource/newsreader/400.css';
+import '@fontsource/newsreader/400-italic.css';
+import '@fontsource/newsreader/500.css';
+import '@fontsource/ibm-plex-mono/400.css';
+import '@fontsource/ibm-plex-mono/500.css';
+import '../styles/global.css';
+import Nav from '../components/Nav.astro';
+import Footer from '../components/Footer.astro';
+import CommandMenu from '../components/CommandMenu.astro';
+import Toast from '../components/Toast.astro';
+import { person } from '../data/profile';
+
+interface Props {
+  title?: string;
+  description?: string;
+  image?: string;
+  type?: 'website' | 'article';
+}
+
+const {
+  title,
+  description = `${person.name}: software engineer and applied ML researcher. ${person.intro}`,
+  image = '/og.png',
+  type = 'website',
+} = Astro.props;
+
+const fullTitle = title ? `${title} · ${person.name}` : `${person.name} · Software engineer & applied ML`;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const ogImage = new URL(image, Astro.site);
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: person.name,
+  url: Astro.site?.toString(),
+  jobTitle: 'Software Engineer',
+  alumniOf: ['Arizona State University', 'B. P. Poddar Institute of Management and Technology'],
+  sameAs: [person.linkedin, person.github],
+  knowsAbout: ['Machine learning', 'Backend engineering', 'Retrieval-augmented generation', 'Educational data mining'],
+};
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <meta name="theme-color" content="#0b0d12" />
+    <meta property="og:type" content={type} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+
+    <!-- Flags that scripts run, so scroll reveals only hide content when they can show it again. -->
+    <script is:inline>
+      (() => {
+        const apply = () => document.documentElement.classList.add('js');
+        apply();
+        document.addEventListener('astro:after-swap', apply);
+      })();
+    </script>
+    <ClientRouter fallback="swap" />
+  </head>
+  <body>
+    <a href="#main" class="skip">Skip to content</a>
+    <div class="progress" aria-hidden="true"></div>
+    <div class="spot" aria-hidden="true" transition:persist="spot"></div>
+    <Nav />
+    <main id="main" transition:name="main" tabindex="-1">
+      <slot />
+    </main>
+    <Footer />
+    <CommandMenu />
+    <Toast />
+
+    <script>
+      /* Scroll reveals, wired for every page load (including client-side navigations). */
+      const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+
+      function initReveals() {
+        const targets = document.querySelectorAll<HTMLElement>('[data-reveal], .split, [data-plate]');
+        if (reduce.matches || !('IntersectionObserver' in window)) {
+          targets.forEach((el) => el.classList.add('is-in'));
+          return;
+        }
+        const io = new IntersectionObserver(
+          (entries) => {
+            for (const e of entries) {
+              if (e.isIntersecting) {
+                e.target.classList.add('is-in');
+                io.unobserve(e.target);
+              }
+            }
+          },
+          { rootMargin: '0px 0px -8% 0px', threshold: 0.08 },
+        );
+        targets.forEach((el) => io.observe(el));
+      }
+
+      document.addEventListener('astro:page-load', initReveals);
+
+      /* Soft light behind the cursor, and magnetic buttons. Fine pointers only. */
+      if (matchMedia('(pointer: fine)').matches && !reduce.matches && !(window as any).__fx) {
+        (window as any).__fx = true;
+        const root = document.documentElement;
+        let raf = 0;
+        let mx = 0;
+        let my = 0;
+        window.addEventListener('pointermove', (e) => {
+          mx = e.clientX;
+          my = e.clientY;
+          if (raf) return;
+          raf = requestAnimationFrame(() => {
+            raf = 0;
+            root.style.setProperty('--mx', `${mx}px`);
+            root.style.setProperty('--my', `${my}px`);
+            document.querySelector('.spot')?.classList.add('on');
+            const btn = (document.elementFromPoint(mx, my) as HTMLElement | null)?.closest<HTMLElement>('.btn');
+            document.querySelectorAll<HTMLElement>('.btn.pulled').forEach((b) => {
+              if (b !== btn) { b.classList.remove('pulled'); b.style.translate = ''; }
+            });
+            if (btn) {
+              const r = btn.getBoundingClientRect();
+              btn.classList.add('pulled');
+              btn.style.translate = `${(mx - r.left - r.width / 2) * 0.18}px ${(my - r.top - r.height / 2) * 0.28}px`;
+            }
+          });
+        }, { passive: true });
+        document.addEventListener('pointerleave', () => document.querySelector('.spot')?.classList.remove('on'));
+      }
+    </script>
+  </body>
+</html>
+
+<style>
+  .skip {
+    position: fixed;
+    left: 1rem;
+    top: -4rem;
+    z-index: 100;
+    padding: 0.7rem 1rem;
+    background: var(--ink);
+    color: var(--paper);
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    border-radius: var(--radius);
+    transition: top 0.2s;
+  }
+  .skip:focus { top: 1rem; }
+  main { outline: none; }
+</style>

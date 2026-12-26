@@ -1,0 +1,67 @@
+---
+import { person } from '../data/profile';
+const built = new Date().toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
+---
+
+<footer class="foot">
+  <div class="wrap">
+    <div class="cta">
+      <p class="label">End of transmission</p>
+      <a href="/contact" class="big">
+        <span class="big-text">Let's build something <span class="signal">that holds up.</span></span>
+        <svg viewBox="0 0 40 40" aria-hidden="true"><path d="M8 32 32 8M14 8h18v18" fill="none" stroke="currentColor" stroke-width="2"></path></svg>
+      </a>
+    </div>
+    <div class="grid">
+      <div>
+        <p class="label">Elsewhere</p>
+        <ul>
+          <li><a class="link" href={person.linkedin} rel="me noopener" target="_blank">LinkedIn ↗</a></li>
+          <li><a class="link" href={person.github} rel="me noopener" target="_blank">GitHub ↗</a></li>
+          <li><a class="link" href={person.resume} rel="noopener" target="_blank">Résumé (PDF) ↗</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="label">Pages</p>
+        <ul>
+          <li><a class="link" href="/work">Work</a></li>
+          <li><a class="link" href="/research">Research</a></li>
+          <li><a class="link" href="/about">About</a></li>
+          <li><a class="link" href="/contact">Contact</a></li>
+        </ul>
+      </div>
+      <div class="meta mono">
+        <p>33.42° N, 111.94° W · Tempe, AZ</p>
+        <p>Built with Astro. Set in Bricolage Grotesque, Newsreader &amp; Plex Mono.</p>
+        <p>© {new Date().getFullYear()} {person.name} · Updated {built}</p>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .foot { margin-top: clamp(5rem, 10vw, 9rem); border-top: 1px solid var(--rule); padding-block: clamp(2.5rem, 6vw, 4.5rem) 2rem; }
+  .cta { margin-bottom: clamp(3rem, 6vw, 5rem); }
+  .big {
+    display: inline-flex;
+    align-items: flex-end;
+    gap: 0.4em;
+    margin-top: 0.8rem;
+    font-size: var(--step-4);
+    font-weight: 650;
+    letter-spacing: -0.045em;
+    line-height: 0.95;
+    max-width: min(16ch, 100%);
+  }
+  .big-text { min-width: 0; }
+  @media (max-width: 480px) { .big { font-size: var(--step-3); } }
+  .big svg { width: 0.7em; height: 0.7em; flex: none; transition: transform 0.5s var(--ease-out); }
+  .big:hover svg { transform: translate(6px, -6px); color: var(--signal); }
+  .grid { display: grid; grid-template-columns: 1fr 1fr 2fr; gap: 2rem; border-top: 1px solid var(--rule); padding-top: 1.5rem; }
+  ul { list-style: none; padding: 0; margin-top: 0.7rem; display: grid; gap: 0.35rem; }
+  .meta { color: var(--muted); display: grid; gap: 0.35rem; align-content: start; justify-items: end; text-align: right; }
+  @media (max-width: 760px) {
+    .grid { grid-template-columns: 1fr 1fr; }
+    .meta { grid-column: 1 / -1; justify-items: start; text-align: left; }
+  }
+</style>

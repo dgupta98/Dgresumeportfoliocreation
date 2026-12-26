@@ -1,0 +1,136 @@
+---
+interface Props {
+  compact?: boolean;
+}
+const { compact = false } = Astro.props;
+
+const trace = [
+  { k: 'V', l: 'Attempt volume' },
+  { k: 'T', l: 'Timing' },
+  { k: 'TR', l: 'Score trajectory' },
+  { k: 'PP', l: 'Post-perfect behavior' },
+];
+const quality = ['Naming', 'Readability', 'Bug risk', 'Complexity', '+ 7 more'];
+
+// Deterministic cell intensities: 6 students × 8 features.
+let s = 11;
+const r = () => ((s = (s * 48271) % 2147483647) / 2147483647);
+const rows = Array.from({ length: compact ? 5 : 7 }, () => Array.from({ length: 8 }, () => 0.12 + r() * 0.88));
+---
+
+<figure class:list={['fm', { compact }]} aria-labelledby="fm-cap">
+  <div class="col inputs">
+    <div class="family process" tabindex="0">
+      <p class="label">Process · how they worked</p>
+      <ul>{trace.map((t) => <li><b>{t.k}</b> {t.l}</li>)}</ul>
+      <p class="src mono">from autograder submission traces</p>
+    </div>
+    <div class="family structure" tabindex="0">
+      <p class="label">Structure · what they handed in</p>
+      <ul>{quality.map((q) => <li>{q}</li>)}</ul>
+      <p class="src mono">from Checkstyle, 11 categories</p>
+    </div>
+  </div>
+
+  <div class="flow" aria-hidden="true"><span></span></div>
+
+  <div class="col matrix-col">
+    <div class="matrix" aria-hidden="true">
+      {
+        rows.map((row, ri) =>
+          row.map((v, ci) => (
+            <span class:list={['cell', ci < 4 ? 't' : 'q']} style={`--v:${v.toFixed(2)}; --d:${(ri * 8 + ci) * 35}ms`} />
+          )),
+        )
+      }
+    </div>
+    <p class="label center">one row per student, per module</p>
+  </div>
+
+  <div class="flow" aria-hidden="true"><span></span></div>
+
+  <div class="col out">
+    <div class="model">
+      <p class="label">Glass-box model</p>
+      <p class="m">L1 logistic · shallow tree</p>
+      <p class="arrow-out">→ early warning <span class="signal">+ why</span></p>
+    </div>
+  </div>
+
+  <figcaption id="fm-cap" class="sr-only">
+    Diagram: process features from submission traces (attempt volume, timing, score trajectory, post-perfect behavior) and
+    structure features from Checkstyle code-quality categories are joined into one feature matrix, one row per student per
+    module, which feeds an interpretable model that gives an early warning together with an explanation.
+  </figcaption>
+</figure>
+
+<style>
+  .fm {
+    display: grid;
+    grid-template-columns: 1.2fr 2.2rem 1fr 2.2rem 0.9fr;
+    align-items: center;
+    gap: 0.4rem;
+    padding: clamp(1rem, 2.5vw, 1.6rem);
+    border: 1px solid var(--rule);
+    border-radius: 6px;
+    background: color-mix(in oklab, var(--paper-2) 65%, transparent);
+  }
+  .col { display: grid; gap: 0.7rem; }
+  .family, .model {
+    padding: 0.85rem 0.95rem;
+    border: 1px solid var(--rule-strong);
+    border-radius: 4px;
+    background: var(--paper);
+    transition: border-color 0.25s, box-shadow 0.25s, transform 0.3s var(--ease-out);
+  }
+  .family:hover, .family:focus-visible { border-color: var(--ink); transform: translateY(-2px); }
+  .structure { border-left: 3px solid var(--signal); }
+  .process { border-left: 3px solid var(--ink); }
+  ul { list-style: none; padding: 0; margin-top: 0.5rem; display: flex; flex-wrap: wrap; gap: 0.3rem; }
+  li { font-family: var(--font-mono); font-size: 0.7rem; padding: 0.15rem 0.45rem; border: 1px solid var(--rule); border-radius: 3px; color: var(--ink-2); }
+  li b { color: var(--ink); font-weight: 500; }
+  .src { margin-top: 0.55rem; font-size: 0.66rem; color: var(--muted); }
+
+  .flow { position: relative; height: 2px; }
+  .flow span {
+    position: absolute;
+    inset: 0;
+    background-image: linear-gradient(90deg, var(--rule-strong) 50%, transparent 0);
+    background-size: 8px 2px;
+    animation: march 1.2s linear infinite;
+  }
+  .flow::after { content: ''; position: absolute; right: -2px; top: -4px; border: 5px solid transparent; border-left-color: var(--rule-strong); }
+  @keyframes march { to { background-position: 16px 0; } }
+
+  .matrix { display: grid; grid-template-columns: repeat(8, 1fr); gap: 3px; }
+  .cell {
+    aspect-ratio: 1;
+    border-radius: 2px;
+    background: var(--ink);
+    opacity: calc(var(--v) * 0.75);
+    transition: opacity 0.35s, transform 0.35s var(--ease-out);
+  }
+  .cell.q { background: var(--signal); }
+  :global(.js) .fm .cell { animation: blink 4.5s ease-in-out var(--d) infinite; }
+  @keyframes blink { 50% { opacity: calc(var(--v) * 0.35); } }
+  .fm:has(.process:hover, .process:focus-visible) .cell.q,
+  .fm:has(.structure:hover, .structure:focus-visible) .cell.t { opacity: 0.08; animation: none; }
+  .fm:has(.process:hover, .process:focus-visible) .cell.t,
+  .fm:has(.structure:hover, .structure:focus-visible) .cell.q { opacity: 1; transform: scale(1.08); animation: none; }
+  .center { text-align: center; font-size: 0.62rem; }
+
+  .model { border-style: dashed; }
+  .m { font-family: var(--font-mono); font-size: 0.75rem; margin-top: 0.45rem; }
+  .arrow-out { margin-top: 0.6rem; font-weight: 600; letter-spacing: -0.01em; }
+
+  .compact .src { display: none; }
+
+  @media (max-width: 860px) {
+    .fm { grid-template-columns: 1fr; }
+    .flow { width: 2px; height: 1.6rem; justify-self: center; }
+    .flow span { background-image: linear-gradient(180deg, var(--rule-strong) 50%, transparent 0); background-size: 2px 8px; animation-name: march-v; }
+    .flow::after { right: -4px; top: auto; bottom: -6px; border-left-color: transparent; border-top-color: var(--rule-strong); }
+    @keyframes march-v { to { background-position: 0 16px; } }
+    .matrix { max-width: 260px; justify-self: center; width: 100%; }
+  }
+</style>

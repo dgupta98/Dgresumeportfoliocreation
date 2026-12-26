@@ -1,0 +1,31 @@
+---
+---
+<div class="toast" role="status" aria-live="polite" data-toast transition:persist="toast"></div>
+
+<style>
+  .toast {
+    position: fixed; left: 50%; bottom: 1.5rem; z-index: 90;
+    transform: translate(-50%, 1rem); opacity: 0; pointer-events: none;
+    font-family: var(--font-mono); font-size: 0.8rem; letter-spacing: 0.02em;
+    padding: 0.6rem 1rem; border-radius: 999px;
+    background: var(--ink); color: var(--paper);
+    transition: opacity 0.25s var(--ease-out), transform 0.35s var(--ease-out);
+  }
+  .toast.on { opacity: 1; transform: translate(-50%, 0); }
+  .toast::before { content: ''; display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--signal); margin-right: 0.55rem; vertical-align: middle; }
+</style>
+
+<script>
+  let timer: number | undefined;
+  if (!(window as any).__toastBound) {
+    (window as any).__toastBound = true;
+    document.addEventListener('toast', (e) => {
+      const el = document.querySelector<HTMLElement>('[data-toast]');
+      if (!el) return;
+      el.textContent = String((e as CustomEvent).detail ?? '');
+      el.classList.add('on');
+      clearTimeout(timer);
+      timer = window.setTimeout(() => el.classList.remove('on'), 2200);
+    });
+  }
+</script>

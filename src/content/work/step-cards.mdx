@@ -1,0 +1,50 @@
+---
+title: "Step Cards"
+tagline: "A teacher says it once, and every autistic or ADHD student gets picture steps they can follow. I led the research behind it."
+pitch: "My team turns a spoken classroom instruction into picture cards, rewritten for each student's reading level, in seconds."
+summary: "I led the research and wrote most of the commits on this one. My team built it for the 2026 North America AI Challenge with two partner organizations. An LLM breaks a teacher's instruction into steps, rewrites them for each reading level and adds pictograms."
+kind: hackathon
+year: 2026
+period: "Oct – Nov 2026"
+role: "Research lead, work-mode spec and primary committer"
+team: "Team Kaleidoscope (4), North America AI Challenge, ASU Spark Center"
+stack: [React, TanStack Start, Tailwind CSS, Groq LLM API, ARASAAC API, Supabase, Web Speech API, Vercel]
+tags: [Accessibility, LLM, Product, Research]
+featured: true
+order: 6
+status: live
+hue: "#7fb8dc"
+links:
+  live: https://nuero-challange.vercel.app/
+  repo: https://github.com/dgupta98/NueroChallange
+metrics:
+  - { value: '4', label: 'evidence-based teaching practices built in' }
+  - { value: '2–6', label: 'steps per instruction' }
+  - { value: '0', label: 'student names ever sent to the AI' }
+shot: "../../assets/shots/step.webp"
+coverAlt: "The live Step Cards app: one teacher instruction becoming three picture cards for three students."
+---
+
+## Where it started
+
+Picture a cooking class. The teacher says "wash your hands, get your apron, then go to station three." By the second step, some kids have lost the thread. For autistic and ADHD students, that's not about paying attention. Working memory under load is just where things fall apart.
+
+Visual schedules help, but every tool out there needs an adult to build each routine ahead of time. Nobody can pre-build the instruction they didn't plan to give. And the same problem follows students into their first jobs: at one of our partner organizations, neurodivergent adults were losing jobs over vague feedback from managers, not over the work.
+
+## Research before code
+
+We worked with two partners: an autism charter school network and a residential community for neurodivergent adults. I led the research side: debriefs after site visits, a literature review we re-checked before writing any code, and the spec for the adult work mode. We built the app on four of the 28 evidence-based practices in the NCAEP 2020 report: breaking tasks down, visual supports, prompting that fades over time, and technology-aided instruction.
+
+## How it works
+
+The teacher speaks or types an instruction, and an LLM splits it into two to six steps. A second pass rewrites each step for each student's reading level, all at once. Every step gets a pictogram from ARASAAC, and students can swipe to pick a different one. It remembers what they like.
+
+Nothing reaches a student until the teacher approves it. Students tap through one card at a time, and a "help me" button quietly pings only the teacher's screen.
+
+The part I like most is the fading. After a student gets a routine right twice, the deck gets shorter, down to 75%, then 50%, then one summary card. The point is to build independence, not a new dependency.
+
+I wrote the spec for work mode, which is for adults. Paste in a manager's message and you get plain numbered steps, explanations of anything vague, and one good clarifying question to ask back.
+
+## Privacy wasn't optional
+
+We store no real names, photos or diagnoses. The AI only ever sees the instruction text. Speech recognition runs in the browser and nothing gets recorded. Database row-level security means a teacher only sees their own classes, and a student only sees their own cards.

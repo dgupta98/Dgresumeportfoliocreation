@@ -1,0 +1,171 @@
+---
+import { getCollection } from 'astro:content';
+import { person } from '../data/profile';
+
+const work = (await getCollection('work')).sort((a, b) => a.data.order - b.data.order || b.data.year - a.data.year);
+
+const items = [
+  { group: 'Pages', label: 'Home', hint: '/', href: '/' },
+  { group: 'Pages', label: 'Work: all projects', hint: '/work', href: '/work' },
+  { group: 'Pages', label: 'Research & thesis', hint: '/research', href: '/research' },
+  { group: 'Pages', label: 'About & experience', hint: '/about', href: '/about' },
+  { group: 'Pages', label: 'Contact', hint: '/contact', href: '/contact' },
+  ...work.map((w) => ({ group: 'Projects', label: w.data.title, hint: String(w.data.year), href: `/work/${w.id}` })),
+  { group: 'Actions', label: 'Copy email address', hint: person.email, action: 'copy-email' },
+  { group: 'Actions', label: 'Open résumé', hint: 'PDF', href: person.resume, external: true },
+  { group: 'Actions', label: 'LinkedIn', hint: '↗', href: person.linkedin, external: true },
+  { group: 'Actions', label: 'GitHub', hint: '↗', href: person.github, external: true },
+];
+---
+
+<dialog class="cmd" aria-label="Command menu" data-cmd transition:persist="cmd">
+  <div class="box">
+    <div class="search">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="1.5"></circle><path d="m20 20-3.5-3.5" stroke="currentColor" stroke-width="1.5"></path></svg>
+      <input
+        type="text"
+        placeholder="Jump to a page, project or action…"
+        aria-label="Search"
+        aria-controls="cmd-list"
+        aria-autocomplete="list"
+        role="combobox"
+        aria-expanded="true"
+        autocomplete="off"
+        spellcheck="false"
+        data-cmd-input
+      />
+      <kbd>esc</kbd>
+    </div>
+    <ul id="cmd-list" role="listbox" data-cmd-list>
+      {
+        items.map((it, i) => (
+          <li
+            role="option"
+            id={`cmd-${i}`}
+            data-cmd-item
+            data-group={it.group}
+            data-label={it.label.toLowerCase()}
+            data-href={it.href}
+            data-action={it.action}
+            data-external={it.external ? '1' : undefined}
+            aria-selected="false"
+          >
+            <span class="g">{it.group}</span>
+            <span class="l">{it.label}</span>
+            <span class="h">{it.hint}</span>
+          </li>
+        ))
+      }
+    </ul>
+    <p class="empty" hidden data-cmd-empty>Nothing matches. Try “thesis”, “RAG” or “contact”.</p>
+    <p class="status sr-only" aria-live="polite" data-cmd-status></p>
+  </div>
+</dialog>
+
+<script>
+  import { navigate } from 'astro:transitions/client';
+
+  const EMAIL = 'dipeshgupta2010@gmail.com';
+
+  function setup() {
+    const dlg = document.querySelector<HTMLDialogElement>('[data-cmd]');
+    if (!dlg || dlg.dataset.bound) return;
+    dlg.dataset.bound = '1';
+    const input = dlg.querySelector<HTMLInputElement>('[data-cmd-input]')!;
+    const items = [...dlg.querySelectorAll<HTMLLIElement>('[data-cmd-item]')];
+    const empty = dlg.querySelector<HTMLElement>('[data-cmd-empty]')!;
+    const status = dlg.querySelector<HTMLElement>('[data-cmd-status]')!;
+    let active = 0;
+
+    const visible = () => items.filter((i) => !i.hidden);
+    const paint = () => {
+      const v = visible();
+      items.forEach((i) => i.setAttribute('aria-selected', 'false'));
+      if (v[active]) {
+        v[active].setAttribute('aria-selected', 'true');
+        input.setAttribute('aria-activedescendant', v[active].id);
+        v[active].scrollIntoView({ block: 'nearest' });
+      }
+    };
+    const filter = () => {
+      const q = input.value.trim().toLowerCase();
+      items.forEach((i) => (i.hidden = !!q && !i.dataset.label!.includes(q) && !i.dataset.group!.toLowerCase().includes(q)));
+      const n = visible().length;
+      empty.hidden = n > 0;
+      status.textContent = `${n} result${n === 1 ? '' : 's'}`;
+      active = 0;
+      paint();
+    };
+    const open = () => {
+      input.value = '';
+      filter();
+      dlg.showModal();
+      input.focus();
+    };
+    const run = async (li: HTMLLIElement) => {
+      const { href, action, external } = li.dataset;
+      dlg.close();
+      if (action === 'copy-email') {
+        await navigator.clipboard?.writeText(EMAIL);
+        document.dispatchEvent(new CustomEvent('toast', { detail: 'Email copied to clipboard' }));
+      } else if (href) {
+        external ? window.open(href, '_blank', 'noopener') : navigate(href);
+      }
+    };
+
+    input.addEventListener('input', filter);
+    input.addEventListener('keydown', (e) => {
+      const v = visible();
+      if (e.key === 'ArrowDown') { e.preventDefault(); active = Math.min(active + 1, v.length - 1); paint(); }
+      if (e.key === 'ArrowUp') { e.preventDefault(); active = Math.max(active - 1, 0); paint(); }
+      if (e.key === 'Enter' && v[active]) { e.preventDefault(); run(v[active]); }
+    });
+    items.forEach((li) => {
+      li.addEventListener('click', () => run(li));
+      li.addEventListener('pointermove', () => { active = visible().indexOf(li); paint(); });
+    });
+    dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
+
+    addEventListener('keydown', (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        dlg.open ? dlg.close() : open();
+      } else if (e.key === '/' && !dlg.open && !(e.target as HTMLElement).closest('input, textarea, [contenteditable]')) {
+        e.preventDefault();
+        open();
+      }
+    });
+    document.addEventListener('click', (e) => {
+      if ((e.target as HTMLElement).closest('[data-open-cmd]')) open();
+    });
+  }
+
+  document.addEventListener('astro:page-load', setup);
+</script>
+
+<style>
+  .cmd {
+    width: min(640px, calc(100% - 2rem));
+    margin: 12vh auto auto;
+    padding: 0;
+    border: 1px solid var(--rule-strong);
+    border-radius: 10px;
+    background: var(--paper);
+    color: var(--ink);
+    box-shadow: var(--shadow), 0 40px 80px -30px rgb(0 0 0 / 0.45);
+    overflow: hidden;
+  }
+  .cmd[open] { animation: pop 0.28s var(--ease-out); }
+  @keyframes pop { from { opacity: 0; transform: translateY(-8px) scale(0.98); } }
+  .cmd::backdrop { background: color-mix(in oklab, var(--ink) 30%, transparent); backdrop-filter: blur(3px); }
+  .search { display: flex; align-items: center; gap: 0.7rem; padding: 1rem 1.1rem; border-bottom: 1px solid var(--rule); }
+  .search svg { width: 18px; height: 18px; color: var(--muted); flex: none; }
+  input { flex: 1; border: 0; outline: 0; background: none; color: var(--ink); font: inherit; font-size: 1.05rem; }
+  kbd { font-family: var(--font-mono); font-size: 0.7rem; color: var(--muted); border: 1px solid var(--rule); border-radius: 4px; padding: 0.1rem 0.4rem; }
+  ul { list-style: none; padding: 0.4rem; max-height: min(420px, 55vh); overflow-y: auto; }
+  li { display: grid; grid-template-columns: 5.5rem 1fr auto; gap: 0.75rem; align-items: baseline; padding: 0.65rem 0.75rem; border-radius: 6px; cursor: pointer; }
+  li[aria-selected='true'] { background: var(--paper-2); box-shadow: inset 2px 0 0 var(--signal); }
+  .g { font-family: var(--font-mono); font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); }
+  .h { font-family: var(--font-mono); font-size: 0.72rem; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 14rem; }
+  .empty { padding: 1.5rem; color: var(--muted); font-family: var(--font-mono); font-size: 0.85rem; }
+</style>

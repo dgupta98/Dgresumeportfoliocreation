@@ -1,0 +1,56 @@
+---
+title: "Zeno"
+tagline: "Everyone reuses pretrained weights for deep nets. I wanted to know if plain old regression could do the same."
+pitch: "I wrote transfer learning for classical ML from scratch in PyTorch, and I print the carbon cost next to every result."
+summary: "I wrote a PyTorch library from scratch to test weight transfer, LoRA and Bayesian priors on everything from linear regression to DistilBERT. Transfer matched or beat training from scratch in 19 of 22 tests and got there about 30x faster."
+kind: hackathon
+year: 2026
+period: "Feb – Mar 2026"
+role: "Solo author"
+team: "ASU Principled AI Spark Challenge"
+stack: [Python, PyTorch, CodeCarbon, NVML, pytest]
+tags: [ML, Research, Green AI]
+featured: true
+order: 3
+status: shipped
+hue: "#7cc7a5"
+award: "Best Project, ASU Principled AI Spark Challenge"
+links:
+  repo: https://github.com/dgupta98/Zeno
+metrics:
+  - { value: '19 of 22', label: 'tests where transfer matched or beat scratch' }
+  - { value: '~30x', label: 'faster to the same accuracy' }
+  - { value: '85–99%', label: 'less CO₂ (estimated)' }
+coverAlt: "Two training curves, one reaching the target almost immediately, next to a small carbon meter."
+---
+
+## The question
+
+Nobody trains a big language model from zero anymore. You start from pretrained weights. But the linear and logistic models that run most real-world ML get retrained from nothing every time the data shifts, which burns compute for no reason. So: does transfer learning help classical models too? The Spark Challenge was about principled AI, so I wanted to answer with measurements, not a pitch.
+
+## Rules I gave myself
+
+No scikit-learn models and no Hugging Face trainer or PEFT. Every training loop, adapter and transfer method is my own plain PyTorch, so any claim about a method is a claim about code I can show you.
+
+I also made every experiment log its own carbon (CodeCarbon on CPU, NVIDIA's energy counters on GPU), so the savings are measured, not estimated afterwards.
+
+## What's inside
+
+I built five ways to transfer knowledge into a classical model: regularizing toward the old weights, using the old model as a Bayesian prior, covariance-based and statistical mapping, and small LoRA-style adapters on linear layers.
+
+It also warns you before you waste compute. Before transferring, Zeno checks whether the old and new data are similar enough (MMD, proxy A-distance, KS tests) and tells you when transfer is likely to hurt.
+
+Then I pushed the same ideas up to deep learning: a LoRA injector for any model, gradual unfreezing, EWC, and model merging (SLERP, Task Arithmetic, TIES, DARE, LoRA-Flow), all checked on DistilBERT.
+
+## What happened
+
+| | |
+| --- | --- |
+| Tests where transfer matched or beat training from scratch | **19 of 22** |
+| Epochs for transfer to match 30 epochs of scratch training | about **1** |
+| CO₂ saved on the classical benchmarks (estimated) | **85–99%** |
+| DARE + TIES merged model on AG News vs. single fine-tunes | 91.2% vs. 85.0% |
+
+I report the three cases where transfer didn't help right next to the wins. Catching those before you spend the compute is exactly what the similarity checks are for.
+
+You can reproduce everything from a clean clone with my CLI benchmark runner, and I wrote 96 tests across the library to back it up.

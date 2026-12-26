@@ -1,0 +1,16 @@
+---
+import Base from '../layouts/Base.astro';
+---
+
+<Base title="Message sent" description="Thanks for getting in touch.">
+  <section class="wrap msg">
+    <p class="label">Signal received</p>
+    <h1 class="display">Thanks. I'll be in touch.</h1>
+    <p class="lede">I got your message and I usually reply within two days. Meanwhile, have a look at my case studies.</p>
+    <a class="btn" href="/work">Back to my work <span class="arrow" aria-hidden="true">→</span></a>
+  </section>
+</Base>
+
+<style>
+  .msg { padding-top: clamp(4rem, 12vw, 9rem); display: grid; gap: 1.6rem; justify-items: start; }
+</style>

@@ -1,0 +1,186 @@
+---
+import { getWork } from '../../lib/work';
+import Base from '../../layouts/Base.astro';
+import Split from '../../components/Split.astro';
+import Plate from '../../components/Plate.astro';
+
+const all = await getWork();
+
+const kinds = [
+  { id: 'all', label: 'All' },
+  { id: 'featured', label: 'Case studies' },
+  { id: 'research', label: 'Research' },
+  { id: 'hackathon', label: 'Hackathons' },
+  { id: 'client', label: 'Client & live sites' },
+  { id: 'course', label: 'Course' },
+  { id: 'personal', label: 'Personal' },
+];
+const count = (id: string) =>
+  id === 'all' ? all.length : id === 'featured' ? all.filter((e) => e.data.featured).length : all.filter((e) => e.data.kind === id).length;
+const kindLabel: Record<string, string> = { research: 'Research', industry: 'Industry', hackathon: 'Hackathon', client: 'Client', course: 'Course', personal: 'Personal' };
+---
+
+<Base title="Work" description="Everything I've built: my research, hackathon wins, live client sites, course and personal projects, with case studies for the ones I'm proudest of.">
+  <section class="wrap head">
+    <p class="label rise">Index · {all.length} projects · 2020 – 2026</p>
+    <Split as="h1" class="h1" text="Things I've built, and why they work." accent="work." />
+    <p class="lede rise" style="--i:3">
+      I go deep on the six I'd most like to talk about. The rest of my work is here too: client sites I built that are still
+      serving customers, my hackathon builds and the early ML projects that got me started.
+    </p>
+  </section>
+
+  <section class="wrap" data-work>
+    <div class="filters rise" role="toolbar" aria-label="Filter projects" style="--i:4">
+      {
+        kinds.map((k) => (
+          <a class="filter" href={k.id === 'all' ? '/work' : `/work?type=${k.id}`} data-filter={k.id} aria-pressed={k.id === 'all' ? 'true' : 'false'} role="button">
+            {k.label} <span class="c">{count(k.id)}</span>
+          </a>
+        ))
+      }
+    </div>
+
+    <ol class="ledger" data-list>
+      <li class="ledger-head mono" aria-hidden="true">
+        <span>Year</span><span>Project</span><span>Type</span><span>Built with</span><span>State</span>
+      </li>
+      {
+        all.map((e, i) => (
+          <li class="item" data-kind={e.data.kind} data-featured={e.data.featured ? '1' : '0'} data-slug={e.id}>
+            <a href={`/work/${e.id}`}>
+              <span class="yr mono">{e.data.year}</span>
+              <span class="ttl">
+                <b>{e.data.title}</b>
+                {e.data.featured && <span class="cs mono">case study</span>}
+                <span class="tg">{e.data.tagline}</span>
+              </span>
+              <span class="kd mono">{kindLabel[e.data.kind]}</span>
+              <span class="st mono">{e.data.stack.slice(0, 3).join(', ')}</span>
+              <span class="state mono">
+                {e.data.status === 'live' ? (
+                  <>
+                    <span class="dot-live" /> live
+                  </>
+                ) : e.data.status === 'in-progress' ? (
+                  'in progress'
+                ) : e.data.award ? (
+                  '★ award'
+                ) : (
+                  e.data.status
+                )}
+              </span>
+            </a>
+            <div class="peek" aria-hidden="true">
+              <Plate slug={e.id} kind={e.data.kind} label={e.data.title} index={i + 1} cover={e.data.cover} hue={e.data.hue} shot={e.data.shot} morph={false} />
+            </div>
+          </li>
+        ))
+      }
+    </ol>
+    <p class="empty mono" hidden data-empty>Nothing in this category yet.</p>
+    <p class="sr-only" aria-live="polite" data-status></p>
+  </section>
+</Base>
+
+<script>
+  function initWork() {
+    const root = document.querySelector<HTMLElement>('[data-work]');
+    if (!root) return;
+    const items = [...root.querySelectorAll<HTMLLIElement>('.item')];
+    const buttons = [...root.querySelectorAll<HTMLAnchorElement>('[data-filter]')];
+    const status = root.querySelector<HTMLElement>('[data-status]')!;
+    const empty = root.querySelector<HTMLElement>('[data-empty]')!;
+
+    const apply = (id: string, push = false) => {
+      let n = 0;
+      items.forEach((li) => {
+        const show = id === 'all' || (id === 'featured' ? li.dataset.featured === '1' : li.dataset.kind === id);
+        li.hidden = !show;
+        if (show) n++;
+      });
+      buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.filter === id)));
+      empty.hidden = n > 0;
+      status.textContent = `Showing ${n} project${n === 1 ? '' : 's'}`;
+      if (push) history.replaceState(history.state, '', id === 'all' ? '/work' : `/work?type=${id}`);
+    };
+
+    buttons.forEach((b) =>
+      b.addEventListener('click', (e) => {
+        e.preventDefault();
+        apply(b.dataset.filter!, true);
+      }),
+    );
+    apply(new URLSearchParams(location.search).get('type') ?? 'all');
+
+    // Cursor-following preview on fine pointers.
+    if (matchMedia('(pointer: fine)').matches && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      root.addEventListener('pointermove', (e) => {
+        root.style.setProperty('--px', `${e.clientX}px`);
+        document.documentElement.classList.add('ptr');
+        root.style.setProperty('--py', `${e.clientY}px`);
+      });
+    }
+  }
+  document.addEventListener('astro:page-load', initWork);
+</script>
+
+<style>
+  .head { padding-top: clamp(2.5rem, 6vw, 5rem); }
+  .head .lede { margin-top: 1.5rem; max-width: 52ch; }
+  .filters { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: clamp(2.5rem, 5vw, 4rem) 0 1.5rem; }
+  .filter {
+    padding: 0.5rem 0.9rem;
+    border: 1px solid var(--rule);
+    border-radius: 999px;
+    font-size: 0.9rem;
+    color: var(--ink-2);
+    transition: all 0.2s;
+  }
+  .filter .c { font-family: var(--font-mono); font-size: 0.7rem; color: var(--muted); margin-left: 0.2rem; }
+  .filter:hover { border-color: var(--ink); color: var(--ink); }
+  .filter[aria-pressed='true'] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+  .filter[aria-pressed='true'] .c { color: color-mix(in oklab, var(--paper) 70%, transparent); }
+
+  .ledger { list-style: none; padding: 0; border-top: 1px solid var(--ink); }
+  .ledger-head, .item > a {
+    display: grid;
+    grid-template-columns: 4rem minmax(0, 2.4fr) 7rem minmax(0, 1.2fr) 6.5rem;
+    gap: 1.2rem;
+    align-items: baseline;
+  }
+  .ledger-head { padding: 0.7rem 0; color: var(--muted); font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.1em; border-bottom: 1px solid var(--rule); }
+  .item { position: relative; border-bottom: 1px solid var(--rule); }
+  .item > a { padding: 1.15rem 0; transition: background-color 0.25s, padding 0.35s var(--ease-out); }
+  .item > a:hover, .item > a:focus-visible { background: var(--paper-2); padding-left: 0.8rem; }
+  .yr, .kd, .st, .state { color: var(--muted); }
+  .ttl b { font-size: var(--step-1); font-weight: 600; letter-spacing: -0.02em; }
+  .cs { margin-left: 0.6rem; font-size: 0.65rem; color: var(--signal-ink); border: 1px solid currentColor; border-radius: 3px; padding: 0.05rem 0.35rem; vertical-align: 0.25em; }
+  .tg { display: block; color: var(--ink-2); font-size: 0.95rem; margin-top: 0.15rem; }
+  .st { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .state { display: inline-flex; align-items: center; gap: 0.4rem; }
+
+  .peek {
+    position: fixed;
+    left: 0;
+    top: 0;
+    width: 300px;
+    pointer-events: none;
+    z-index: 40;
+    opacity: 0;
+    transform: translate(calc(var(--px, -999px) + 28px), calc(var(--py, -999px) - 50%)) rotate(-2deg) scale(0.9);
+    transition: opacity 0.25s, transform 0.5s var(--ease-out);
+    box-shadow: var(--shadow);
+  }
+  @media (pointer: fine) and (min-width: 1100px) {
+    :global(.ptr) .item:hover .peek { opacity: 1; transform: translate(calc(var(--px) + 28px), calc(var(--py) - 50%)) rotate(0) scale(1); }
+  }
+  .empty { padding: 2rem 0; color: var(--muted); }
+
+  @media (max-width: 860px) {
+    .ledger-head { display: none; }
+    .item > a { grid-template-columns: 3rem 1fr; row-gap: 0.3rem; }
+    .kd, .st { display: none; }
+    .state { grid-column: 2; }
+  }
+</style>

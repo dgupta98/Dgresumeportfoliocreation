@@ -1,0 +1,16 @@
+---
+title: "Airport Ground-Ops Simulation"
+tagline: "I'm building a simulated airport apron to generate training data for perception models."
+summary: "I use NVIDIA Isaac Sim on AWS GPU instances. I modeled a real stand from OpenStreetMap, with lane markings that double as ground-truth labels."
+kind: personal
+year: 2026
+period: "Spring 2026"
+role: "Engineer"
+stack: [NVIDIA Isaac Sim, USD, AWS EC2 (g4dn), OpenStreetMap, Python]
+tags: [Robotics, Simulation, Cloud]
+status: in-progress
+---
+
+Apron vehicles need perception models, and real labeled apron footage is scarce. So I modeled a real airport stand from OpenStreetMap data, in a local metric frame with a modular USD scene. I scoped the lane markings as crisp vector decals so I can use them directly as ground-truth labels.
+
+Most of my hard work went into infrastructure: I had to bring up the full GPU and graphics stack (NVIDIA drivers, Xorg, DCV) on EC2 g4dn instances.

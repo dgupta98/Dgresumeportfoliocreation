@@ -1,0 +1,122 @@
+---
+import Base from '../layouts/Base.astro';
+import Split from '../components/Split.astro';
+import { person } from '../data/profile';
+---
+
+<Base title="Contact" description="Get in touch with me about full-time roles, research or freelance work.">
+  <section class="wrap grid">
+    <div class="left">
+      <p class="label rise"><span class="dot-live"></span> {person.availability}</p>
+      <Split as="h1" class="display" text="Say hello." accent="hello." />
+      <p class="lede rise" style="--i:2">
+        Hiring for a software or ML role, curious about my research, or need something built? I read everything and I usually
+        reply within two days.
+      </p>
+
+      <div class="direct rise" style="--i:3">
+        <p class="label">Direct</p>
+        <button class="email" type="button" data-copy={person.email} aria-describedby="copy-hint">
+          <span class="addr">{person.email}</span>
+          <span class="mono hint" id="copy-hint" data-copy-label>click to copy</span>
+        </button>
+        <ul class="socials">
+          <li><a class="btn ghost" href={person.linkedin} target="_blank" rel="me noopener">LinkedIn <span class="arrow" aria-hidden="true">↗</span></a></li>
+          <li><a class="btn ghost" href={person.github} target="_blank" rel="me noopener">GitHub <span class="arrow" aria-hidden="true">↗</span></a></li>
+          <li><a class="btn ghost" href={person.resume} target="_blank" rel="noopener">Résumé <span class="arrow" aria-hidden="true">↗</span></a></li>
+        </ul>
+      </div>
+    </div>
+
+    <form class="form rise" name="contact" method="POST" action="/thanks" data-netlify="true" netlify-honeypot="company" style="--i:2">
+      <input type="hidden" name="form-name" value="contact" />
+      <p class="hp" aria-hidden="true"><label>Company <input name="company" tabindex="-1" autocomplete="off" /></label></p>
+
+      <fieldset>
+        <legend class="label">What's this about?</legend>
+        <div class="reasons">
+          {
+            ['A full-time role', 'Research', 'Freelance project', 'Just saying hi'].map((r, i) => (
+              <label class="reason">
+                <input type="radio" name="reason" value={r} checked={i === 0} />
+                <span>{r}</span>
+              </label>
+            ))
+          }
+        </div>
+      </fieldset>
+
+      <label class="field">
+        <span class="label">Your name</span>
+        <input name="name" type="text" autocomplete="name" required />
+      </label>
+      <label class="field">
+        <span class="label">Email</span>
+        <input name="email" type="email" autocomplete="email" required />
+      </label>
+      <label class="field">
+        <span class="label">Message</span>
+        <textarea name="message" rows="5" required placeholder="A few lines is plenty."></textarea>
+      </label>
+      <button class="btn submit" type="submit">Send message <span class="arrow" aria-hidden="true">→</span></button>
+      <p class="mono fine">This comes straight to my inbox. I don't track you or add you to a mailing list.</p>
+    </form>
+  </section>
+</Base>
+
+<script>
+  function initCopy() {
+    document.querySelectorAll<HTMLButtonElement>('[data-copy]').forEach((b) => {
+      if (b.dataset.bound) return;
+      b.dataset.bound = '1';
+      const hint = b.querySelector<HTMLElement>('[data-copy-label]')!;
+      b.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(b.dataset.copy!);
+          hint.textContent = 'copied ✓';
+        } catch {
+          location.href = `mailto:${b.dataset.copy}`;
+        }
+        setTimeout(() => (hint.textContent = 'click to copy'), 2200);
+      });
+    });
+  }
+  document.addEventListener('astro:page-load', initCopy);
+</script>
+
+<style>
+  .grid { display: grid; grid-template-columns: 1.1fr 1fr; gap: clamp(2.5rem, 7vw, 7rem); padding-top: clamp(2.5rem, 6vw, 5rem); align-items: start; }
+  .left .label:first-child { display: flex; align-items: center; gap: 0.6rem; margin-bottom: 1.4rem; }
+  .lede { margin-top: 1.6rem; }
+  .direct { margin-top: clamp(2.5rem, 5vw, 4rem); display: grid; gap: 1rem; justify-items: start; }
+  .email { display: grid; justify-items: start; gap: 0.2rem; text-align: left; }
+  .addr { font-size: var(--step-2); font-weight: 600; letter-spacing: -0.03em; border-bottom: 2px solid var(--signal); line-height: 1.2; word-break: break-all; }
+  .email:hover .addr { color: var(--signal-ink); }
+  .hint { color: var(--muted); }
+  .socials { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 0.5rem; }
+
+  .form { display: grid; gap: 1.3rem; padding: clamp(1.4rem, 3vw, 2.2rem); border: 1px solid var(--rule); border-radius: 14px; background: var(--paper-2); box-shadow: var(--shadow); }
+  fieldset { border: 0; padding: 0; }
+  .reasons { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.7rem; }
+  .reason input { position: absolute; opacity: 0; pointer-events: none; }
+  .reason span { display: inline-block; padding: 0.45rem 0.85rem; border: 1px solid var(--rule-strong); border-radius: 999px; font-size: 0.9rem; cursor: pointer; transition: all 0.2s; }
+  .reason input:checked + span { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+  .reason input:focus-visible + span { outline: 2px solid var(--signal); outline-offset: 2px; }
+  .field { display: grid; gap: 0.4rem; }
+  input:not([type='radio']), textarea {
+    font: inherit;
+    color: var(--ink);
+    background: transparent;
+    border: 0;
+    border-bottom: 1px solid var(--rule-strong);
+    padding: 0.55rem 0;
+    border-radius: 0;
+    transition: border-color 0.2s;
+  }
+  textarea { resize: vertical; }
+  input:focus, textarea:focus { outline: none; border-bottom-color: var(--signal); box-shadow: 0 1px 0 var(--signal); }
+  .submit { justify-self: start; margin-top: 0.4rem; }
+  .fine { color: var(--muted); font-size: 0.72rem; }
+  .hp { position: absolute; left: -9999px; }
+  @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
+</style>

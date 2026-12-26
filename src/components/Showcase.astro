@@ -1,0 +1,238 @@
+---
+/**
+ * Home-page project showcase. One screen instead of six long rows:
+ * pick a project on the left, it plays on the right. Tabs pattern, works with
+ * arrow keys, and quietly auto-advances until the visitor takes over.
+ */
+import type { CollectionEntry } from 'astro:content';
+import Plate from './Plate.astro';
+import { kindLabel } from '../lib/work';
+
+interface Props {
+  items: CollectionEntry<'work'>[];
+  total: number;
+}
+const { items, total } = Astro.props;
+---
+
+<section class="show wrap" aria-labelledby="show-title" data-show>
+  <header class="show-head">
+    <p class="label">Selected work</p>
+    <h2 id="show-title" class="h1">
+      Six things I've built.<br /><span class="muted">Pick one.</span>
+    </h2>
+    <a href="/work" class="btn ghost all">All {total} projects <span class="arrow" aria-hidden="true">→</span></a>
+  </header>
+
+  <div class="show-body">
+    <div class="tabs" role="tablist" aria-label="Featured projects" aria-orientation="vertical">
+      {
+        items.map((e, i) => (
+          <button
+            class="tab"
+            role="tab"
+            id={`tab-${e.id}`}
+            aria-controls={`panel-${e.id}`}
+            aria-selected={i === 0 ? 'true' : 'false'}
+            tabindex={i === 0 ? 0 : -1}
+            style={`--hue:${e.data.hue ?? 'var(--signal)'}`}
+            type="button"
+          >
+            <span class="n mono">{String(i + 1).padStart(2, '0')}</span>
+            <span class="t">{e.data.title}</span>
+            <span class="k mono">{kindLabel[e.data.kind]} · {e.data.year}{e.data.award ? ' · ★' : ''}</span>
+            <span class="meter" aria-hidden="true"><i></i></span>
+          </button>
+        ))
+      }
+    </div>
+
+    <div class="stage">
+      {
+        items.map((e, i) => {
+          const d = e.data;
+          const lead = d.metrics[0];
+          return (
+            <div
+              class="panel"
+              role="tabpanel"
+              id={`panel-${e.id}`}
+              aria-labelledby={`tab-${e.id}`}
+              hidden={i !== 0}
+              style={`--hue:${d.hue ?? 'var(--signal)'}`}
+            >
+              <a href={`/work/${e.id}`} class="panel-link">
+                <Plate slug={e.id} kind={d.kind} label={d.title} index={i + 1} hue={d.hue} shot={d.shot} alt={d.coverAlt} eager={i === 0} />
+                <div class="copy">
+                  <p class="pitch">{d.pitch ?? d.tagline}</p>
+                  <div class="facts">
+                    {lead && (
+                      <p class="stat">
+                        <strong>{lead.value}</strong> <span>{lead.label}</span>
+                      </p>
+                    )}
+                    {d.award && <p class="award mono">★ {d.award}</p>}
+                  </div>
+                  <p class="go mono">
+                    Read the story <span aria-hidden="true">→</span>
+                  </p>
+                </div>
+              </a>
+            </div>
+          );
+        })
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  .show { padding-block: clamp(3rem, 7vw, 6rem); }
+  .show-head { display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 1rem 2rem; margin-bottom: clamp(2rem, 4vw, 3rem); }
+  .show-head .label { grid-column: 1 / -1; }
+  .show-head .muted { color: var(--muted); }
+
+  .show-body { display: grid; grid-template-columns: minmax(15rem, 0.85fr) 1.9fr; gap: clamp(1.5rem, 3vw, 3rem); align-items: start; }
+
+  .tabs { display: flex; flex-direction: column; border-top: 1px solid var(--rule); }
+  .tab {
+    position: relative;
+    display: grid;
+    grid-template-columns: 2.2rem 1fr;
+    gap: 0.15rem 0.4rem;
+    text-align: left;
+    padding: 0.95rem 0.6rem 1rem 0;
+    border-bottom: 1px solid var(--rule);
+    color: var(--muted);
+    transition: color 0.3s, padding 0.45s var(--ease-out);
+  }
+  .tab .n { grid-row: span 2; padding-top: 0.25rem; }
+  .tab .t { font-size: var(--step-1); font-weight: 600; letter-spacing: -0.02em; line-height: 1.15; }
+  .tab .k { font-size: 0.72rem; opacity: 0.8; }
+  .tab:hover { color: var(--ink-2); padding-left: 0.35rem; }
+  .tab[aria-selected='true'] { color: var(--ink); padding-left: 0.6rem; }
+  .tab[aria-selected='true'] .n { color: var(--hue); }
+  .tab::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.9rem;
+    bottom: 0.9rem;
+    width: 3px;
+    border-radius: 3px;
+    background: var(--hue);
+    transform: scaleY(0);
+    transition: transform 0.45s var(--ease-out);
+  }
+  .tab[aria-selected='true']::before { transform: scaleY(1); }
+  .meter { position: absolute; left: 0; right: 0; bottom: -1px; height: 1px; overflow: hidden; }
+  .meter i { display: block; height: 100%; background: var(--hue); transform: scaleX(0); transform-origin: left; }
+  .show.playing .tab[aria-selected='true'] .meter i { animation: meter var(--dwell, 7s) linear forwards; }
+  @keyframes meter { to { transform: scaleX(1); } }
+
+  .stage { position: relative; }
+  .stage :global(.plate) { aspect-ratio: 16 / 9; }
+  .panel-link { display: block; }
+  .panel:not([hidden]) { animation: panel-in 0.8s var(--ease-out); }
+  .panel:not([hidden]) :global(.plate) { animation: plate-in 0.9s var(--ease-out); }
+  @keyframes panel-in { from { opacity: 0; } }
+  @keyframes plate-in { from { clip-path: inset(0 0 0 100% round 10px); transform: translateX(30px); } to { clip-path: inset(0 0 0 0 round 10px); } }
+
+  .copy { display: grid; grid-template-columns: 1fr auto; gap: 0.8rem 2rem; align-items: end; margin-top: 1.4rem; }
+  .pitch { grid-column: 1 / -1; font-size: clamp(1.35rem, 1.1rem + 0.9vw, 1.8rem); line-height: 1.22; letter-spacing: -0.02em; max-width: 30ch; color: var(--ink); }
+  .panel:not([hidden]) .pitch { animation: rise-in 0.9s var(--ease-out) 0.12s both; }
+  .facts { display: flex; flex-wrap: wrap; gap: 0.4rem 1.6rem; align-items: baseline; }
+  .stat strong { font-size: var(--step-2); color: var(--hue); letter-spacing: -0.03em; }
+  .stat span { color: var(--muted); }
+  .award { color: var(--hue); }
+  .go { color: var(--ink); white-space: nowrap; }
+  .go span { display: inline-block; transition: transform 0.35s var(--ease-out); }
+  .panel-link:hover .go span { transform: translateX(6px); }
+
+  @media (max-width: 900px) {
+    .show-body { grid-template-columns: 1fr; }
+    .tabs {
+      flex-direction: row;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      border-top: 0;
+      gap: 0.4rem;
+      padding-bottom: 0.4rem;
+      scrollbar-width: none;
+    }
+    .tab { flex: 0 0 auto; scroll-snap-align: start; border: 1px solid var(--rule); border-radius: 999px; padding: 0.55rem 1rem; display: block; }
+    .tab:hover, .tab[aria-selected='true'] { padding-left: 1rem; }
+    .tab[aria-selected='true'] { border-color: var(--hue); }
+    .tab .n, .tab .k, .tab::before { display: none; }
+    .tab .t { font-size: 0.95rem; white-space: nowrap; }
+    .copy { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 560px) { .show-head { grid-template-columns: 1fr; } }
+</style>
+
+<script>
+  function initShow() {
+    document.querySelectorAll<HTMLElement>('[data-show]').forEach((root) => {
+      if (root.dataset.bound) return;
+      root.dataset.bound = '1';
+      const tabs = [...root.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+      const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const dwell = 7000;
+      root.style.setProperty('--dwell', `${dwell}ms`);
+      let current = 0;
+      let timer = 0;
+      let auto = !reduce;
+      let inView = false;
+
+      const select = (i: number, focus = false) => {
+        current = (i + tabs.length) % tabs.length;
+        tabs.forEach((t, k) => {
+          const on = k === current;
+          t.setAttribute('aria-selected', String(on));
+          t.tabIndex = on ? 0 : -1;
+          const panel = root.querySelector<HTMLElement>(`#${t.getAttribute('aria-controls')}`)!;
+          panel.hidden = !on;
+          if (on) panel.querySelector('[data-plate]')?.classList.add('is-in');
+        });
+        if (focus) tabs[current].focus();
+        // restart the progress meter
+        root.classList.remove('playing');
+        void root.offsetWidth;
+        schedule();
+      };
+      const schedule = () => {
+        clearTimeout(timer);
+        if (!auto || !inView) return;
+        root.classList.add('playing');
+        timer = window.setTimeout(() => select(current + 1), dwell);
+      };
+      const stopAuto = () => {
+        auto = false;
+        clearTimeout(timer);
+        root.classList.remove('playing');
+      };
+
+      tabs.forEach((t, i) => {
+        t.addEventListener('click', () => { stopAuto(); select(i); });
+        t.addEventListener('keydown', (e) => {
+          const next = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];
+          if (next) { e.preventDefault(); stopAuto(); select(current + next, true); }
+          if (e.key === 'Home') { e.preventDefault(); stopAuto(); select(0, true); }
+          if (e.key === 'End') { e.preventDefault(); stopAuto(); select(tabs.length - 1, true); }
+        });
+      });
+      // hovering the stage pauses; the visitor is reading
+      const stage = root.querySelector('.stage')!;
+      stage.addEventListener('pointerenter', () => { clearTimeout(timer); root.classList.remove('playing'); });
+      stage.addEventListener('pointerleave', () => schedule());
+      root.addEventListener('focusin', (e) => { if ((e.target as HTMLElement).closest('.stage')) stopAuto(); });
+
+      new IntersectionObserver(([e]) => {
+        inView = e.isIntersecting;
+        if (inView) select(current);
+        else { clearTimeout(timer); root.classList.remove('playing'); }
+      }, { threshold: 0.35 }).observe(root);
+    });
+  }
+  document.addEventListener('astro:page-load', initShow);
+</script>
